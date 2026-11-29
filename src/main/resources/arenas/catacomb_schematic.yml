@@ -1,0 +1,94 @@
+id: "catacomb_schematic"
+display-name: "<gradient:#aa00aa:#ff55ff>Shadow Catacomb</gradient>"
+description:
+  - "<gray>A high-performance schematic grid dungeon.</gray>"
+  - "<yellow>Mode: SCHEMATIC_BASED</yellow>"
+icon: "WITHER_SKELETON_SKULL"
+instance-mode: "SCHEMATIC_BASED"
+schematic-file: "catacomb_schematic.nbt"
+enabled: true
+
+settings:
+  min-players: 1
+  max-players: 4
+  time-limit-seconds: 300
+  lives-per-player: 3
+  cooldown-seconds: 60
+
+relative-locations:
+  lobby:
+    dx: 0.0
+    dy: 1.0
+    dz: -5.0
+    yaw: 0.0
+    pitch: 0.0
+  start:
+    dx: 0.0
+    dy: 1.0
+    dz: 0.0
+    yaw: 0.0
+    pitch: 0.0
+  exit:
+    world: "world"
+    x: 0.5
+    y: 64.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
+
+rules:
+  allow-block-break: false
+  allow-block-place: false
+  allow-pvp: false
+  keep-inventory-on-death: true
+  allow-hunger: true
+
+gates:
+  gate_boss:
+    open-at-wave: 2
+    closed-material: "IRON_BARS"
+    relative-blocks:
+      1:
+        dx: 0.0
+        dy: 1.0
+        dz: 6.0
+      2:
+        dx: 0.0
+        dy: 2.0
+        dz: 6.0
+
+waves:
+  1:
+    display-name: "<yellow>Wave 1: Skeletal Vanguard</yellow>"
+    delay-seconds: 5
+    condition:
+      type: "KILL_ALL"
+    relative-spawners:
+      1:
+        dx: -4.0
+        dy: 1.0
+        dz: 4.0
+      2:
+        dx: 4.0
+        dy: 1.0
+        dz: 4.0
+    mobs:
+      1:
+        provider: "VANILLA"
+        type: "WITHER_SKELETON"
+        name: "<gray>Shadow Skeleton Warrior</gray>"
+        amount: 4
+        health: 30.0
+        damage: 5.0
+        speed: 0.25
+        equipment:
+          weapon:
+            type: "STONE_SWORD"
+
+rewards:
+  exp:
+    provider: "EXP"
+    amount: 1000
+  vault_money:
+    provider: "VAULT"
+    amount: 500.0

@@ -1,0 +1,70 @@
+# ==============================================================================
+#              DUNGEON - REQUIREMENTS EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Requirements - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-level-req:
+    slot: 46
+    material: "EXPERIENCE_BOTTLE"
+    name: "<green><bold>+ Add Level Requirement</bold></green>"
+    lore:
+      - "<gray>Require players to have a minimum EXP level."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-perm-req:
+    slot: 47
+    material: "PAPER"
+    name: "<yellow><bold>+ Add Permission Requirement</bold></yellow>"
+    lore:
+      - "<gray>Require a specific permission node to enter."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-money-req:
+    slot: 48
+    material: "GOLD_INGOT"
+    name: "<gold><bold>+ Add Vault Money Fee</bold></gold>"
+    lore:
+      - "<gray>Charge an entry fee in economy balance."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-item-req:
+    slot: 50
+    material: "CHEST"
+    name: "<aqua><bold>+ Add Item Key Requirement</bold></aqua>"
+    lore:
+      - "<gray>Require the item currently held in your hand as a key."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-mythic-req:
+    slot: 51
+    material: "NETHER_STAR"
+    name: "<dark_purple><bold>+ Add MythicItem Key Requirement</bold></dark_purple>"
+    lore:
+      - "<gray>Require a specific MythicMobs item by ID."
+      - "<yellow>▶ Click to add</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Back to Arena Settings</bold></red>"
+    lore:
+      - "<gray>Return to arena settings."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 49
+      - 52
+      - 53
+
+requirement-format:
+  name: "<yellow><bold><req_id></bold></yellow>"
+  lore:
+    - "<gray>Provider: <aqua><provider></aqua></gray>"
+    - "<gray>Value: <white><value></white></gray>"
+    - ""
+    - "<red>▶ Right-Click to Delete Requirement</red>"

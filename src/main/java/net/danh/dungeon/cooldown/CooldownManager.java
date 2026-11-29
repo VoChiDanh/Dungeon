@@ -1,0 +1,122 @@
+package net.danh.dungeon.cooldown;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.danh.dungeon.Dungeon;
+import net.danh.dungeon.model.DungeonArena;
+import net.kyori.adventure.text.Component;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public final class CooldownManager {
+
+    private final Dungeon plugin;
+    private final File file;
+    private final Map<UUID, Map<String, Long>> playerCooldowns = new ConcurrentHashMap<>();
+
+    public CooldownManager(@NotNull Dungeon plugin) {
+        this.plugin = plugin;
+        this.file = new File(plugin.getDataFolder(), "data/cooldowns.yml");
+        if (this.file.getParentFile() != null && !this.file.getParentFile().exists()) {
+            this.file.getParentFile().mkdirs();
+        }
+        load();
+    }
+
+    public void load() {
+        if (!file.exists()) return;
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+        for (String uuidStr : config.getKeys(false)) {
+            try {
+                UUID uuid = UUID.fromString(uuidStr);
+                ConfigurationSection sec = config.getConfigurationSection(uuidStr);
+                if (sec != null) {
+                    Map<String, Long> arenaMap = new ConcurrentHashMap<>();
+                    for (String arenaId : sec.getKeys(false)) {
+                        long expireAt = sec.getLong(arenaId);
+                        if (expireAt > System.currentTimeMillis()) {
+                            arenaMap.put(arenaId.toLowerCase(), expireAt);
+                        }
+                    }
+                    if (!arenaMap.isEmpty()) {
+                        playerCooldowns.put(uuid, arenaMap);
+                    }
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+    }
+
+    public void save() {
+        YamlConfiguration config = new YamlConfiguration();
+        long now = System.currentTimeMillis();
+        for (Map.Entry<UUID, Map<String, Long>> entry : playerCooldowns.entrySet()) {
+            String uuidStr = entry.getKey().toString();
+            ConfigurationSection sec = config.createSection(uuidStr);
+            for (Map.Entry<String, Long> arenaEntry : entry.getValue().entrySet()) {
+                if (arenaEntry.getValue() > now) {
+                    sec.set(arenaEntry.getKey(), arenaEntry.getValue());
+                }
+            }
+        }
+        if (file.getParentFile() != null && !file.getParentFile().exists()) {
+            file.getParentFile().mkdirs();
+        }
+        try {
+            config.save(file);
+        } catch (IOException e) {
+            plugin.getComponentLogger().error(Component.text("Failed to save cooldowns.yml: " + e.getMessage()));
+        }
+    }
+
+    public boolean isOnCooldown(@NotNull UUID playerUuid, @NotNull DungeonArena arena) {
+        if (arena.getCooldownSeconds() <= 0) {
+            return false;
+        }
+        Map<String, Long> arenaMap = playerCooldowns.get(playerUuid);
+        if (arenaMap == null) {
+            return false;
+        }
+        Long expireAt = arenaMap.get(arena.getId().toLowerCase());
+        if (expireAt == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() >= expireAt) {
+            arenaMap.remove(arena.getId().toLowerCase());
+            return false;
+        }
+        return true;
+    }
+
+    public long getRemainingCooldownSeconds(@NotNull UUID playerUuid, @NotNull DungeonArena arena) {
+        Map<String, Long> arenaMap = playerCooldowns.get(playerUuid);
+        if (arenaMap == null) return 0;
+        Long expireAt = arenaMap.get(arena.getId().toLowerCase());
+        if (expireAt == null) return 0;
+        long diff = expireAt - System.currentTimeMillis();
+        return Math.max(0, diff / 1000L);
+    }
+
+    public void applyCooldown(@NotNull UUID playerUuid, @NotNull DungeonArena arena) {
+        if (arena.getCooldownSeconds() <= 0) return;
+        long expireAt = System.currentTimeMillis() + (arena.getCooldownSeconds() * 1000L);
+        playerCooldowns.computeIfAbsent(playerUuid, k -> new ConcurrentHashMap<>())
+                .put(arena.getId().toLowerCase(), expireAt);
+    }
+
+    public void resetCooldown(@NotNull UUID playerUuid, @Nullable String arenaId) {
+        if (arenaId == null) {
+            playerCooldowns.remove(playerUuid);
+        } else {
+            Map<String, Long> map = playerCooldowns.get(playerUuid);
+            if (map != null) {
+                map.remove(arenaId.toLowerCase());
+            }
+        }
+    }
+}

@@ -1,0 +1,53 @@
+# ==============================================================================
+#                 DUNGEON - PLAYER DUNGEON LIST GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gradient:#ffaa00:#ff5555><bold>Dungeon Selection</bold></gradient>"
+size: 54
+
+items:
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 45
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53
+
+  close-button:
+    slot: 49
+    material: "BARRIER"
+    name: "<red><bold>Close Menu</bold></red>"
+    lore:
+      - "<gray>Click to exit the dungeon menu."
+
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow><bold>« Previous Page</bold></yellow>"
+    lore:
+      - "<gray>Go to page <white><page></white>."
+
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow><bold>Next Page »</bold></yellow>"
+    lore:
+      - "<gray>Go to page <white><page></white>."
+
+arena-format:
+  name: "<gradient:#ffaa00:#ff5555><bold><arena_name></bold></gradient>"
+  lore-header:
+    - "<gray>Time Limit: <white><duration> min</white></gray>"
+    - "<gray>Players: <white><min_players> - <max_players></white></gray>"
+    - "<gray>Lives: <white><lives> lives</white></gray>"
+    - "<gray>Waves: <white><waves> waves</white></gray>"
+    - ""
+  lore-footer:
+    - ""
+    - "<green>▶ Click to join the dungeon lobby!</green>"

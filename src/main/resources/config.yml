@@ -1,0 +1,74 @@
+# ==============================================================================
+#                         DUNGEON - CORE CONFIGURATION
+# ==============================================================================
+
+# General settings
+general:
+  debug-mode: false
+
+# Language & Internationalization
+language:
+  # Default language for console and players without a matching locale
+  # Available out of the box: en, vi
+  default: "en"
+
+  # Automatically deliver messages and GUIs based on the player's Minecraft client locale
+  per-player-language: true
+
+# Schematic / Grid Plot Instance Engine
+schematic-instance:
+  shared-world-name: "dungeon_instances_world"
+  grid-spacing: 2000
+  studio-origin:
+    x: 500000.0
+    y: 64.0
+    z: 500000.0
+
+# Gameplay Rules Defaults
+gameplay:
+  default-lives: 3
+  countdown-seconds: 10
+
+# Audio / Sound Effects
+sounds:
+  countdown: "block.note_block.pling"
+  dungeon-start: "entity.ender_dragon.growl"
+  wave-start: "entity.wither.spawn"
+  wave-complete: "ui.toast.challenge_complete"
+  victory: "ui.toast.challenge_complete"
+  defeat: "entity.wither.death"
+
+# Party System Settings
+party:
+  max-members: 4
+  invite-timeout-seconds: 60
+  mob-scaling-enabled: true
+  mob-scaling-per-player: 0.5
+
+# Speedrun Rating Thresholds & Labels
+speedrun:
+  ranks:
+    s:
+      min-remaining-ratio: 0.60
+      label: "<gradient:#ffd700:#ffaa00><bold>S</bold></gradient>"
+    a:
+      min-remaining-ratio: 0.30
+      label: "<green><bold>A</bold></green>"
+    b:
+      label: "<aqua><bold>B</bold></aqua>"
+
+# Leaderboard & Cache Settings
+leaderboard:
+  max-entries: 10
+  cache-ttl-seconds: 60
+  date-format: "yyyy-MM-dd HH:mm"
+
+# Async Database (SQLite + HikariCP)
+database:
+  file: "dungeon_leaderboard.db"
+  pool:
+    maximum-pool-size: 5
+    minimum-idle: 1
+    idle-timeout-ms: 30000
+    max-lifetime-ms: 60000
+    connection-timeout-ms: 10000

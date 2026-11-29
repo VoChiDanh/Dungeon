@@ -1,0 +1,70 @@
+# ==============================================================================
+#              DUNGEON - CẤU HÌNH GIAO DIỆN YÊU CẦU VÀO CỔNG
+# ==============================================================================
+
+title: "<gold><bold>Yêu Cầu Vào Cổng - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-level-req:
+    slot: 46
+    material: "EXPERIENCE_BOTTLE"
+    name: "<green><bold>+ Thêm Yêu Cầu Cấp Độ</bold></green>"
+    lore:
+      - "<gray>Yêu cầu người chơi đạt cấp độ EXP tối thiểu."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-perm-req:
+    slot: 47
+    material: "PAPER"
+    name: "<yellow><bold>+ Thêm Yêu Cầu Quyền Hạn</bold></yellow>"
+    lore:
+      - "<gray>Yêu cầu permission node nhất định để tham gia."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-money-req:
+    slot: 48
+    material: "GOLD_INGOT"
+    name: "<gold><bold>+ Thêm Phí Tiền Vào Cổng</bold></gold>"
+    lore:
+      - "<gray>Trừ tiền trong tài khoản người chơi khi vào cổng."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-item-req:
+    slot: 50
+    material: "CHEST"
+    name: "<aqua><bold>+ Thêm Chìa Khóa Item</bold></aqua>"
+    lore:
+      - "<gray>Yêu cầu vật phẩm đang cầm trên tay làm chìa khóa vào cổng."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-mythic-req:
+    slot: 51
+    material: "NETHER_STAR"
+    name: "<dark_purple><bold>+ Thêm Chìa Khóa MythicMobs</bold></dark_purple>"
+    lore:
+      - "<gray>Yêu cầu vật phẩm MythicMobs theo mã ID làm chìa khóa."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Cài Đặt Arena</bold></red>"
+    lore:
+      - "<gray>Trở về cài đặt arena."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 49
+      - 52
+      - 53
+
+requirement-format:
+  name: "<yellow><bold><req_id></bold></yellow>"
+  lore:
+    - "<gray>Loại yêu cầu: <aqua><provider></aqua></gray>"
+    - "<gray>Giá trị: <white><value></white></gray>"
+    - ""
+    - "<red>▶ Chuột Phải để Xóa Yêu Cầu</red>"

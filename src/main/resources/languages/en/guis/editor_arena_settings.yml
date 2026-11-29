@@ -1,0 +1,202 @@
+# ==============================================================================
+#                 DUNGEON - ARENA SETTINGS EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<dark_purple><bold>Settings: <arena_id></bold></dark_purple>"
+size: 54
+
+items:
+  info-toggle:
+    slot: 4
+    material-enabled: "LIME_DYE"
+    material-disabled: "GRAY_DYE"
+    name: "<yellow><bold>Arena: <arena_id></bold></yellow>"
+    lore:
+      - "<gray>Display Name: <white><arena_name></white></gray>"
+      - "<gray>Instance Mode: <aqua><mode></aqua></gray>"
+      - "<gray>Status: <status></gray>"
+      - ""
+      - "<yellow>▶ Click to toggle Enable / Disable</yellow>"
+
+  set-lobby:
+    slot: 10
+    material: "BEACON"
+    name: "<gold><bold>Set Lobby Location</bold></gold>"
+    lore:
+      - "<gray>Current: <white><location></white></gray>"
+      - ""
+      - "<yellow>▶ Click to set to your current position</yellow>"
+
+  set-start:
+    slot: 11
+    material: "ENDER_PEARL"
+    name: "<gold><bold>Set Start Location</bold></gold>"
+    lore:
+      - "<gray>Current: <white><location></white></gray>"
+      - ""
+      - "<yellow>▶ Click to set to your current position</yellow>"
+
+  set-exit:
+    slot: 12
+    material: "OAK_DOOR"
+    name: "<gold><bold>Set Exit Location</bold></gold>"
+    lore:
+      - "<gray>Current: <white><location></white></gray>"
+      - ""
+      - "<yellow>▶ Click to set to your current position</yellow>"
+
+  waves-editor:
+    slot: 14
+    material: "BLAZE_ROD"
+    name: "<aqua><bold>Waves Management</bold></aqua>"
+    lore:
+      - "<gray>Configured Waves: <white><wave_count></white></gray>"
+      - ""
+      - "<yellow>▶ Click to configure waves and spawners</yellow>"
+
+  gates-editor:
+    slot: 15
+    material: "IRON_BARS"
+    name: "<aqua><bold>Gates Management</bold></aqua>"
+    lore:
+      - "<gray>Configured Gates: <white><gate_count></white></gray>"
+      - ""
+      - "<yellow>▶ Click to configure barrier gates</yellow>"
+
+  requirements-editor:
+    slot: 16
+    material: "TRIPWIRE_HOOK"
+    name: "<aqua><bold>Entry Requirements</bold></aqua>"
+    lore:
+      - "<gray>Configured Requirements: <white><req_count></white></gray>"
+      - ""
+      - "<yellow>▶ Click to configure entry requirements</yellow>"
+
+  rewards-editor:
+    slot: 28
+    material: "CHEST"
+    name: "<aqua><bold>Rewards Management</bold></aqua>"
+    lore:
+      - "<gray>Configured Rewards: <white><reward_count></white></gray>"
+      - ""
+      - "<yellow>▶ Click to configure completion rewards</yellow>"
+
+  rules-editor:
+    slot: 29
+    material: "BOOK"
+    name: "<aqua><bold>Game Rules</bold></aqua>"
+    lore:
+      - "<gray>Break Blocks: <white><allow_break></white></gray>"
+      - "<gray>Place Blocks: <white><allow_place></white></gray>"
+      - "<gray>PvP: <white><allow_pvp></white></gray>"
+      - "<gray>Keep Inventory: <white><keep_inv></white></gray>"
+      - ""
+      - "<yellow>▶ Click to toggle rules</yellow>"
+
+  time-limit:
+    slot: 31
+    material: "CLOCK"
+    name: "<green><bold>Time Limit</bold></green>"
+    lore:
+      - "<gray>Current: <white><duration> seconds (<minutes> min)</white></gray>"
+      - ""
+      - "<yellow>▶ Click to change in chat</yellow>"
+
+  player-limits:
+    slot: 32
+    material: "PLAYER_HEAD"
+    name: "<green><bold>Player Limits</bold></green>"
+    lore:
+      - "<gray>Minimum: <white><min_players></white></gray>"
+      - "<gray>Maximum: <white><max_players></white></gray>"
+      - ""
+      - "<yellow>▶ Left-Click to change Minimum</yellow>"
+      - "<yellow>▶ Right-Click to change Maximum</yellow>"
+
+  lives-per-player:
+    slot: 33
+    material: "TOTEM_OF_UNDYING"
+    name: "<green><bold>Player Lives</bold></green>"
+    lore:
+      - "<gray>Current: <white><lives> lives</white></gray>"
+      - ""
+      - "<yellow>▶ Click to change in chat</yellow>"
+
+  studio-tp:
+    slot: 21
+    material: "COMPASS"
+    name: "<light_purple><bold>Teleport to Studio Zone</bold></light_purple>"
+    lore:
+      - "<gray>Enter the isolated void studio to build</gray>"
+      - "<gray>and position your schematic template.</gray>"
+      - ""
+      - "<yellow>▶ Click to teleport</yellow>"
+
+  studio-save:
+    slot: 22
+    material: "STRUCTURE_BLOCK"
+    name: "<light_purple><bold>Save Schematic Structure</bold></light_purple>"
+    lore:
+      - "<gray>Exports the studio room as a schematic NBT</gray>"
+      - "<gray>and saves relative offsets.</gray>"
+      - ""
+      - "<yellow>▶ Click to export structure</yellow>"
+
+  delete-arena:
+    slot: 49
+    material: "TNT"
+    name: "<red><bold>Delete Arena</bold></red>"
+    lore:
+      - "<gray>Permanently deletes this arena configuration.</gray>"
+      - ""
+      - "<red>▶ Click to delete</red>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Back to Arena List</bold></red>"
+    lore:
+      - "<gray>Return to arena overview."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 13
+      - 17
+      - 18
+      - 19
+      - 20
+      - 23
+      - 24
+      - 25
+      - 26
+      - 27
+      - 30
+      - 34
+      - 35
+      - 36
+      - 37
+      - 38
+      - 39
+      - 40
+      - 41
+      - 42
+      - 43
+      - 44
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53

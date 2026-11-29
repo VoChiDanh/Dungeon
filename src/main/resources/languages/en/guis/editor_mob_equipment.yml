@@ -1,0 +1,64 @@
+# ==============================================================================
+#                 DUNGEON - MOB EQUIPMENT EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Mob Equipment - <arena_id></bold></gold>"
+size: 54
+
+items:
+  save-button:
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "<green><bold>Save Equipment</bold></green>"
+    lore:
+      - "<gray>Apply equipment changes and return."
+
+  clear-button:
+    slot: 51
+    material: "LAVA_BUCKET"
+    name: "<red><bold>Clear All Equipment</bold></red>"
+    lore:
+      - "<gray>Remove all equipped items."
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Cancel & Return</bold></red>"
+    lore:
+      - "<gray>Discard changes and return."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 17
+      - 18
+      - 26
+      - 27
+      - 35
+      - 36
+      - 44
+      - 46
+      - 47
+      - 48
+      - 50
+      - 52
+      - 53
+
+slots:
+  helmet: 10
+  chestplate: 19
+  leggings: 28
+  boots: 37
+  main-hand: 13
+  off-hand: 14

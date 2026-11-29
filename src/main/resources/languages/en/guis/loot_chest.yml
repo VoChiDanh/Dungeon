@@ -1,0 +1,30 @@
+title: "<gradient:#ffaa00:#ffff55><bold>Victory Loot Chest (<rank>)</bold></gradient>"
+size: 27
+
+border-item:
+  material: "BLACK_STAINED_GLASS_PANE"
+  name: " "
+  lore: []
+
+loot-slots:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+
+claim-all-button:
+  slot: 22
+  material: "CHEST"
+  name: "<green><bold>Claim All Loot</bold></green>"
+  lore:
+    - "<gray>Click to collect all remaining items.</gray>"
+
+close-button:
+  slot: 26
+  material: "BARRIER"
+  name: "<red><bold>Close</bold></red>"
+  lore:
+    - "<gray>Click to close this loot chest.</gray>"

@@ -1,0 +1,71 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN PHẦN THƯỞNG
+# ==============================================================================
+
+title: "<gold><bold>Phần Thưởng - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-item-reward:
+    slot: 46
+    material: "DIAMOND"
+    name: "<green><bold>+ Thêm Item Cầm Tay</bold></green>"
+    lore:
+      - "<gray>Thêm vật phẩm đang cầm trên tay chính làm phần thưởng."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-command-reward:
+    slot: 47
+    material: "COMMAND_BLOCK"
+    name: "<yellow><bold>+ Thêm Lệnh Console</bold></yellow>"
+    lore:
+      - "<gray>Thực thi lệnh từ console khi người chơi hoàn thành."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-exp-reward:
+    slot: 48
+    material: "EXPERIENCE_BOTTLE"
+    name: "<green><bold>+ Thêm Điểm EXP</bold></green>"
+    lore:
+      - "<gray>Thưởng điểm kinh nghiệm cho người chơi."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-vault-reward:
+    slot: 50
+    material: "GOLD_INGOT"
+    name: "<gold><bold>+ Thêm Tiền Vault</bold></gold>"
+    lore:
+      - "<gray>Thưởng tiền vào tài khoản người chơi."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-mythic-reward:
+    slot: 51
+    material: "NETHER_STAR"
+    name: "<dark_purple><bold>+ Thêm Item MythicMobs</bold></dark_purple>"
+    lore:
+      - "<gray>Thưởng vật phẩm MythicMobs theo mã ID."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Cài Đặt Arena</bold></red>"
+    lore:
+      - "<gray>Trở về cài đặt arena."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 49
+      - 52
+      - 53
+
+reward-format:
+  name: "<yellow><bold><reward_id></bold></yellow>"
+  lore:
+    - "<gray>Loại thưởng: <aqua><provider></aqua></gray>"
+    - "<gray>Giá trị: <white><value></white></gray>"
+    - "<gray>Tỉ lệ: <white><chance>%</white></gray>"
+    - ""
+    - "<red>▶ Chuột Phải để Xóa Phần Thưởng</red>"

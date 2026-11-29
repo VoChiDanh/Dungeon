@@ -1,0 +1,28 @@
+name: Dungeon
+version: '${version}'
+
+main: net.danh.dungeon.Dungeon
+api-version: '26.3'
+load: POSTWORLD
+
+authors:
+  - VoChiDanh
+
+dependencies:
+  server:
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    MythicMobs:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  dungeon.use:
+    description: "Cho phép người chơi sử dụng lệnh và tham gia Dungeon"
+    default: true
+  dungeon.admin:
+    description: "Quyền quản trị viên quản lý, cấu hình và mở GUI Editor của Dungeon"
+    default: op

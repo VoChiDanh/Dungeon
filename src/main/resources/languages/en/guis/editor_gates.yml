@@ -1,0 +1,43 @@
+# ==============================================================================
+#                 DUNGEON - GATES EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Gates - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-gate:
+    slot: 49
+    material: "IRON_DOOR"
+    name: "<green><bold>+ Add Gate (Current Position)</bold></green>"
+    lore:
+      - "<gray>Creates a barrier gate at your feet coordinate."
+      - "<yellow>▶ Click to configure new gate</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Back to Arena Settings</bold></red>"
+    lore:
+      - "<gray>Return to arena settings."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53
+
+gate-format:
+  name: "<yellow><bold><gate_id></bold></yellow>"
+  lore:
+    - "<gray>Opens At Wave: <white><open_wave></white></gray>"
+    - "<gray>Closed Material: <white><closed_material></white></gray>"
+    - "<gray>Block Count: <white><block_count></white></gray>"
+    - ""
+    - "<red>▶ Right-Click to Delete Gate</red>"

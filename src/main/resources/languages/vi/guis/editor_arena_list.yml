@@ -1,0 +1,64 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN QUẢN LÝ ARENA
+# ==============================================================================
+
+title: "<gold><bold>Quản Lý Arena (Editor)</bold></gold>"
+size: 54
+
+items:
+  create-world-arena:
+    slot: 48
+    material: "DIAMOND_BLOCK"
+    name: "<aqua><bold>+ Tạo Arena World-Based</bold></aqua>"
+    lore:
+      - "<gray>Tạo một arena chạy trên thế giới riêng biệt."
+      - "<yellow>▶ Nhấp để cấu hình arena mới</yellow>"
+
+  create-schematic-arena:
+    slot: 50
+    material: "GOLD_BLOCK"
+    name: "<gold><bold>+ Tạo Arena Schematic-Based</bold></gold>"
+    lore:
+      - "<gray>Tạo một arena dạng lưới schematic độc lập."
+      - "<yellow>▶ Nhấp để vào Studio Zone xây dựng</yellow>"
+
+  close-button:
+    slot: 49
+    material: "BARRIER"
+    name: "<red><bold>Đóng Editor</bold></red>"
+    lore:
+      - "<gray>Nhấp để thoát khỏi giao diện quản lý."
+
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow><bold>« Trang Trước</bold></yellow>"
+    lore:
+      - "<gray>Trở về trang <white><page></white>."
+
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow><bold>Trang Tiếp »</bold></yellow>"
+    lore:
+      - "<gray>Đến trang <white><page></white>."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 51
+      - 52
+
+arena-format:
+  name: "<yellow><bold><arena_id></bold></yellow>"
+  lore:
+    - "<gray>Tên hiển thị: <white><arena_name></white></gray>"
+    - "<gray>Chế độ: <aqua><mode></aqua></gray>"
+    - "<gray>Trạng thái: <status></gray>"
+    - "<gray>Số Wave: <white><wave_count></white></gray>"
+    - ""
+    - "<green>▶ Chuột Trái để mở Cài Đặt</green>"
+    - "<red>▶ Chuột Phải để Xóa Arena</red>"

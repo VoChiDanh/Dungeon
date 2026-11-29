@@ -1,0 +1,54 @@
+# ==============================================================================
+#                 DUNGEON - MOB LIST EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Mobs - Wave #<wave_number></bold></gold>"
+size: 54
+
+items:
+  add-vanilla-mob:
+    slot: 48
+    material: "ZOMBIE_SPAWN_EGG"
+    name: "<green><bold>+ Add Vanilla Mob</bold></green>"
+    lore:
+      - "<gray>Spawn vanilla Minecraft mobs (Zombie, Skeleton, etc.)."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-mythic-mob:
+    slot: 50
+    material: "WITHER_SKELETON_SKULL"
+    name: "<dark_purple><bold>+ Add MythicMob</bold></dark_purple>"
+    lore:
+      - "<gray>Spawn custom MythicMobs by ID."
+      - "<yellow>▶ Click to add</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Back to Wave Detail</bold></red>"
+    lore:
+      - "<gray>Return to wave editor."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 49
+      - 51
+      - 52
+      - 53
+
+mob-format:
+  name: "<yellow><bold><mob_type></bold></yellow>"
+  lore:
+    - "<gray>Display Name: <white><display_name></white></gray>"
+    - "<gray>Provider: <aqua><provider></aqua></gray>"
+    - "<gray>Amount: <white><amount></white></gray>"
+    - "<gray>Health: <white><health> HP</white></gray>"
+    - "<gray>Damage: <white><damage></white></gray>"
+    - "<gray>Speed: <white><speed></white></gray>"
+    - ""
+    - "<yellow>▶ Left-Click: Edit Equipment</yellow>"
+    - "<red>▶ Right-Click: Delete Mob</red>"

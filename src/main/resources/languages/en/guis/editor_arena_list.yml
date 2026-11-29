@@ -1,0 +1,64 @@
+# ==============================================================================
+#                 DUNGEON - ARENA LIST EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Arena Manager (Editor)</bold></gold>"
+size: 54
+
+items:
+  create-world-arena:
+    slot: 48
+    material: "DIAMOND_BLOCK"
+    name: "<aqua><bold>+ Create World-Based Arena</bold></aqua>"
+    lore:
+      - "<gray>Creates an arena running in its own dedicated world."
+      - "<yellow>▶ Click to configure new world arena</yellow>"
+
+  create-schematic-arena:
+    slot: 50
+    material: "GOLD_BLOCK"
+    name: "<gold><bold>+ Create Schematic-Based Arena</bold></gold>"
+    lore:
+      - "<gray>Creates a grid-isolated schematic arena."
+      - "<yellow>▶ Click to enter Studio Zone & build</yellow>"
+
+  close-button:
+    slot: 49
+    material: "BARRIER"
+    name: "<red><bold>Close Editor</bold></red>"
+    lore:
+      - "<gray>Click to exit the arena manager."
+
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow><bold>« Previous Page</bold></yellow>"
+    lore:
+      - "<gray>Go to page <white><page></white>."
+
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow><bold>Next Page »</bold></yellow>"
+    lore:
+      - "<gray>Go to page <white><page></white>."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 51
+      - 52
+
+arena-format:
+  name: "<yellow><bold><arena_id></bold></yellow>"
+  lore:
+    - "<gray>Display Name: <white><arena_name></white></gray>"
+    - "<gray>Mode: <aqua><mode></aqua></gray>"
+    - "<gray>Status: <status></gray>"
+    - "<gray>Waves: <white><wave_count></white></gray>"
+    - ""
+    - "<green>▶ Left-Click to open Settings</green>"
+    - "<red>▶ Right-Click to Delete Arena</red>"

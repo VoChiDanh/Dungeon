@@ -1,0 +1,19 @@
+[versions]
+paper-api = "26.3.build.+"
+minecraft = "26.3"
+
+paperweight-userdev = "2.0.0-beta.24"
+shadow = "9.6.1"
+run-task = "3.1.0"
+
+vault-api = "1.7.1"
+mythicmobs = "5.14.1-SNAPSHOT"
+
+[libraries]
+vault-api = { module = "com.github.MilkBowl:VaultAPI", version.ref = "vault-api" }
+mythicmobs = { module = "io.lumine:Mythic-Dist", version.ref = "mythicmobs" }
+
+[plugins]
+paperweight-userdev = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight-userdev" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+run-paper = { id = "xyz.jpenilla.run-paper", version.ref = "run-task" }

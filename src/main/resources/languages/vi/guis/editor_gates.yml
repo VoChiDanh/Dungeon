@@ -1,0 +1,43 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN CỬA CHẮN (GATES)
+# ==============================================================================
+
+title: "<gold><bold>Cửa Chắn (Gates) - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-gate:
+    slot: 49
+    material: "IRON_DOOR"
+    name: "<green><bold>+ Thêm Cửa (Tọa Độ Chân)</bold></green>"
+    lore:
+      - "<gray>Tạo một khối cửa chắn tại vị trí chân của bạn."
+      - "<yellow>▶ Nhấp để cấu hình cửa mới</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Cài Đặt Arena</bold></red>"
+    lore:
+      - "<gray>Trở về cài đặt arena."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53
+
+gate-format:
+  name: "<yellow><bold><gate_id></bold></yellow>"
+  lore:
+    - "<gray>Mở ở Wave: <white><open_wave></white></gray>"
+    - "<gray>Khối khi Đóng: <white><closed_material></white></gray>"
+    - "<gray>Số khối: <white><block_count></white></gray>"
+    - ""
+    - "<red>▶ Chuột Phải để Xóa Cửa</red>"

@@ -1,0 +1,45 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN DANH SÁCH WAVES
+# ==============================================================================
+
+title: "<gold><bold>Danh Sách Waves - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-wave:
+    slot: 49
+    material: "EMERALD"
+    name: "<green><bold>+ Thêm Wave Mới</bold></green>"
+    lore:
+      - "<gray>Thêm một đợt quái mới vào arena này."
+      - "<yellow>▶ Nhấp để tạo Wave #<next_wave></yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Cài Đặt Arena</bold></red>"
+    lore:
+      - "<gray>Trở về cài đặt arena."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53
+
+wave-format:
+  name: "<aqua><bold>Wave #<wave_number></bold></aqua>"
+  lore:
+    - "<gray>Điều kiện: <yellow><condition></yellow></gray>"
+    - "<gray>Đếm ngược: <white><delay>s</white></gray>"
+    - "<gray>Tổng quái: <white><mob_count></white></gray>"
+    - "<gray>Điểm xuất hiện: <white><spawner_count></white></gray>"
+    - ""
+    - "<green>▶ Chuột Trái để Sửa Wave</green>"
+    - "<red>▶ Chuột Phải để Xóa Wave</red>"

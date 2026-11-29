@@ -1,0 +1,54 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN QUẢN LÝ QUÁI
+# ==============================================================================
+
+title: "<gold><bold>Danh Sách Quái - Wave #<wave_number></bold></gold>"
+size: 54
+
+items:
+  add-vanilla-mob:
+    slot: 48
+    material: "ZOMBIE_SPAWN_EGG"
+    name: "<green><bold>+ Thêm Quái Vanilla</bold></green>"
+    lore:
+      - "<gray>Tạo quái vanilla Minecraft (Zombie, Skeleton, v.v.)."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  add-mythic-mob:
+    slot: 50
+    material: "WITHER_SKELETON_SKULL"
+    name: "<dark_purple><bold>+ Thêm MythicMob</bold></dark_purple>"
+    lore:
+      - "<gray>Tạo quái MythicMobs theo mã ID."
+      - "<yellow>▶ Nhấp để thêm</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Chi Tiết Wave</bold></red>"
+    lore:
+      - "<gray>Trở về cài đặt wave."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 49
+      - 51
+      - 52
+      - 53
+
+mob-format:
+  name: "<yellow><bold><mob_type></bold></yellow>"
+  lore:
+    - "<gray>Tên hiển thị: <white><display_name></white></gray>"
+    - "<gray>Nguồn: <aqua><provider></aqua></gray>"
+    - "<gray>Số lượng: <white><amount></white></gray>"
+    - "<gray>Máu: <white><health> HP</white></gray>"
+    - "<gray>Sát thương: <white><damage></white></gray>"
+    - "<gray>Tốc độ: <white><speed></white></gray>"
+    - ""
+    - "<yellow>▶ Chuột Trái: Chỉnh Trang Bị</yellow>"
+    - "<red>▶ Chuột Phải: Xóa Quái</red>"

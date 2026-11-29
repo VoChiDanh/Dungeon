@@ -1,0 +1,120 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN CHI TIẾT WAVE
+# ==============================================================================
+
+title: "<gold><bold>Chi Tiết Wave #<wave_number> - <arena_id></bold></gold>"
+size: 54
+
+items:
+  condition:
+    slot: 11
+    material: "TARGET"
+    name: "<yellow><bold>Điều Kiện Hoàn Thành</bold></yellow>"
+    lore:
+      - "<gray>Hiện tại: <white><condition></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để chuyển đổi KILL_ALL hoặc SURVIVE_TIME</yellow>"
+
+  survive-time:
+    slot: 12
+    material: "CLOCK"
+    name: "<yellow><bold>Thời Gian Sống Sót</bold></yellow>"
+    lore:
+      - "<gray>Yêu cầu: <white><duration> giây</white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để nhập lại trong chat (Dành cho SURVIVE_TIME)</yellow>"
+
+  countdown-delay:
+    slot: 13
+    material: "COMPARATOR"
+    name: "<yellow><bold>Đếm Ngược Trước Wave</bold></yellow>"
+    lore:
+      - "<gray>Thời gian chờ: <white><delay> giây</white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để nhập lại trong chat</yellow>"
+
+  mobs-editor:
+    slot: 15
+    material: "ZOMBIE_HEAD"
+    name: "<aqua><bold>Quản Lý Quái Vật</bold></aqua>"
+    lore:
+      - "<gray>Số lượng quái: <white><mob_count></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để cấu hình quái và điểm xuất hiện</yellow>"
+
+  add-spawner:
+    slot: 24
+    material: "BEACON"
+    name: "<gold><bold>Thêm Điểm Xuất Hiện (Spawner)</bold></gold>"
+    lore:
+      - "<gray>Số điểm hiện tại: <white><spawner_count></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để lấy tọa độ chân bạn làm điểm xuất hiện</yellow>"
+
+  delete-wave:
+    slot: 49
+    material: "TNT"
+    name: "<red><bold>Xóa Wave Này</bold></red>"
+    lore:
+      - "<gray>Xóa bỏ Wave #<wave_number> khỏi arena này.</gray>"
+      - ""
+      - "<red>▶ Nhấp để xóa</red>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Danh Sách Wave</bold></red>"
+    lore:
+      - "<gray>Trở về danh sách wave."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 10
+      - 14
+      - 16
+      - 17
+      - 18
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 25
+      - 26
+      - 27
+      - 28
+      - 29
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+      - 35
+      - 36
+      - 37
+      - 38
+      - 39
+      - 40
+      - 41
+      - 42
+      - 43
+      - 44
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53

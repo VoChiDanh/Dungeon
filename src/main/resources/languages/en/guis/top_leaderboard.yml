@@ -1,0 +1,44 @@
+title: "<gradient:#ffaa00:#ffff55><bold>Leaderboard - <arena></bold></gradient>"
+size: 54
+
+border-item:
+  material: "BLACK_STAINED_GLASS_PANE"
+  name: " "
+  lore: []
+
+record-slots:
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 19
+  - 20
+  - 21
+
+record-item:
+  material: "PLAYER_HEAD"
+  name: "<gold><bold>#<rank_num></bold> - <yellow><players></yellow></gold>"
+  lore:
+    - "<dark_gray>Speedrun Record</dark_gray>"
+    - ""
+    - "<gray>Clear Time: <aqua><clear_time></aqua></gray>"
+    - "<gray>Speedrun Rank: <gold><bold><speedrun_rank></bold></gold></gray>"
+    - "<gray>Party Size: <white><party_size> players</white></gray>"
+    - "<gray>Date: <white><date></white></gray>"
+
+back-button:
+  slot: 45
+  material: "ARROW"
+  name: "<yellow><bold>← Back to Arenas</bold></yellow>"
+  lore:
+    - "<gray>Click to return to the arena list.</gray>"
+
+close-button:
+  slot: 49
+  material: "BARRIER"
+  name: "<red><bold>Close</bold></red>"
+  lore:
+    - "<gray>Click to close the leaderboard.</gray>"

@@ -1,0 +1,71 @@
+# ==============================================================================
+#                 DUNGEON - REWARDS EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Rewards - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-item-reward:
+    slot: 46
+    material: "DIAMOND"
+    name: "<green><bold>+ Add Hand Item</bold></green>"
+    lore:
+      - "<gray>Add the item currently held in your main hand."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-command-reward:
+    slot: 47
+    material: "COMMAND_BLOCK"
+    name: "<yellow><bold>+ Add Console Command</bold></yellow>"
+    lore:
+      - "<gray>Execute a console command upon completion."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-exp-reward:
+    slot: 48
+    material: "EXPERIENCE_BOTTLE"
+    name: "<green><bold>+ Add EXP Points</bold></green>"
+    lore:
+      - "<gray>Reward experience points to players."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-vault-reward:
+    slot: 50
+    material: "GOLD_INGOT"
+    name: "<gold><bold>+ Add Vault Money</bold></gold>"
+    lore:
+      - "<gray>Reward economy currency."
+      - "<yellow>▶ Click to add</yellow>"
+
+  add-mythic-reward:
+    slot: 51
+    material: "NETHER_STAR"
+    name: "<dark_purple><bold>+ Add MythicItem</bold></dark_purple>"
+    lore:
+      - "<gray>Reward a custom MythicMobs item by ID."
+      - "<yellow>▶ Click to add</yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Back to Arena Settings</bold></red>"
+    lore:
+      - "<gray>Return to arena settings."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 49
+      - 52
+      - 53
+
+reward-format:
+  name: "<yellow><bold><reward_id></bold></yellow>"
+  lore:
+    - "<gray>Provider: <aqua><provider></aqua></gray>"
+    - "<gray>Value: <white><value></white></gray>"
+    - "<gray>Chance: <white><chance>%</white></gray>"
+    - ""
+    - "<red>▶ Right-Click to Delete Reward</red>"

@@ -1,0 +1,64 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN TRANG BỊ QUÁI
+# ==============================================================================
+
+title: "<gold><bold>Trang Bị Quái - <arena_id></bold></gold>"
+size: 54
+
+items:
+  save-button:
+    slot: 49
+    material: "EMERALD_BLOCK"
+    name: "<green><bold>Lưu Trang Bị</bold></green>"
+    lore:
+      - "<gray>Áp dụng trang bị và quay lại."
+
+  clear-button:
+    slot: 51
+    material: "LAVA_BUCKET"
+    name: "<red><bold>Xóa Hết Trang Bị</bold></red>"
+    lore:
+      - "<gray>Xóa trắng toàn bộ trang bị đang đặt."
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Hủy Bỏ & Quay Lại</bold></red>"
+    lore:
+      - "<gray>Hủy các thay đổi và trở về."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 17
+      - 18
+      - 26
+      - 27
+      - 35
+      - 36
+      - 44
+      - 46
+      - 47
+      - 48
+      - 50
+      - 52
+      - 53
+
+slots:
+  helmet: 10
+  chestplate: 19
+  leggings: 28
+  boots: 37
+  main-hand: 13
+  off-hand: 14

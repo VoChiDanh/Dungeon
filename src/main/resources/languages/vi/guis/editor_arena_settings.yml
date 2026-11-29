@@ -1,0 +1,202 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN CÀI ĐẶT ARENA
+# ==============================================================================
+
+title: "<dark_purple><bold>Cài Đặt: <arena_id></bold></dark_purple>"
+size: 54
+
+items:
+  info-toggle:
+    slot: 4
+    material-enabled: "LIME_DYE"
+    material-disabled: "GRAY_DYE"
+    name: "<yellow><bold>Arena: <arena_id></bold></yellow>"
+    lore:
+      - "<gray>Tên hiển thị: <white><arena_name></white></gray>"
+      - "<gray>Chế độ: <aqua><mode></aqua></gray>"
+      - "<gray>Trạng thái: <status></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để BẬT / TẮT kích hoạt</yellow>"
+
+  set-lobby:
+    slot: 10
+    material: "BEACON"
+    name: "<gold><bold>Đặt Vị Trí Lobby (Phòng Chờ)</bold></gold>"
+    lore:
+      - "<gray>Hiện tại: <white><location></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để lưu tọa độ chân bạn làm Lobby</yellow>"
+
+  set-start:
+    slot: 11
+    material: "ENDER_PEARL"
+    name: "<gold><bold>Đặt Vị Trí Start (Vào Trận)</bold></gold>"
+    lore:
+      - "<gray>Hiện tại: <white><location></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để lưu tọa độ chân bạn làm Start</yellow>"
+
+  set-exit:
+    slot: 12
+    material: "OAK_DOOR"
+    name: "<gold><bold>Đặt Vị Trí Exit (Thoát/Xong Trận)</bold></gold>"
+    lore:
+      - "<gray>Hiện tại: <white><location></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để lưu tọa độ chân bạn làm Exit</yellow>"
+
+  waves-editor:
+    slot: 14
+    material: "BLAZE_ROD"
+    name: "<aqua><bold>Quản Lý Waves (Đợt Quái)</bold></aqua>"
+    lore:
+      - "<gray>Số Waves: <white><wave_count></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để cấu hình các đợt quái</yellow>"
+
+  gates-editor:
+    slot: 15
+    material: "IRON_BARS"
+    name: "<aqua><bold>Quản Lý Cửa Chắn (Gates)</bold></aqua>"
+    lore:
+      - "<gray>Số Cửa: <white><gate_count></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để cấu hình cửa chắn</yellow>"
+
+  requirements-editor:
+    slot: 16
+    material: "TRIPWIRE_HOOK"
+    name: "<aqua><bold>Yêu Cầu Vào Cổng</bold></aqua>"
+    lore:
+      - "<gray>Số Yêu Cầu: <white><req_count></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để cấu hình điều kiện tham gia</yellow>"
+
+  rewards-editor:
+    slot: 28
+    material: "CHEST"
+    name: "<aqua><bold>Phần Thưởng Hoàn Thành</bold></aqua>"
+    lore:
+      - "<gray>Số Phần Thưởng: <white><reward_count></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để cấu hình phần thưởng</yellow>"
+
+  rules-editor:
+    slot: 29
+    material: "BOOK"
+    name: "<aqua><bold>Luật Chơi (Rules)</bold></aqua>"
+    lore:
+      - "<gray>Phá Block: <white><allow_break></white></gray>"
+      - "<gray>Đặt Block: <white><allow_place></white></gray>"
+      - "<gray>PvP: <white><allow_pvp></white></gray>"
+      - "<gray>Giữ Đồ Khi Chết: <white><keep_inv></white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để thay đổi luật chơi</yellow>"
+
+  time-limit:
+    slot: 31
+    material: "CLOCK"
+    name: "<green><bold>Thời Gian Giới Hạn</bold></green>"
+    lore:
+      - "<gray>Hiện tại: <white><duration> giây (<minutes> phút)</white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để nhập lại trong chat</yellow>"
+
+  player-limits:
+    slot: 32
+    material: "PLAYER_HEAD"
+    name: "<green><bold>Giới Hạn Người Chơi</bold></green>"
+    lore:
+      - "<gray>Tối thiểu: <white><min_players></white></gray>"
+      - "<gray>Tối đa: <white><max_players></white></gray>"
+      - ""
+      - "<yellow>▶ Chuột Trái: Đổi Tối thiểu</yellow>"
+      - "<yellow>▶ Chuột Phải: Đổi Tối đa</yellow>"
+
+  lives-per-player:
+    slot: 33
+    material: "TOTEM_OF_UNDYING"
+    name: "<green><bold>Số Mạng Mỗi Người</bold></green>"
+    lore:
+      - "<gray>Hiện tại: <white><lives> mạng</white></gray>"
+      - ""
+      - "<yellow>▶ Nhấp để nhập lại trong chat</yellow>"
+
+  studio-tp:
+    slot: 21
+    material: "COMPASS"
+    name: "<light_purple><bold>Dịch Chuyển Tới Studio Zone</bold></light_purple>"
+    lore:
+      - "<gray>Chuyển tới khu vực void studio để xây dựng</gray>"
+      - "<gray>và căn chỉnh phòng mẫu schematic.</gray>"
+      - ""
+      - "<yellow>▶ Nhấp để dịch chuyển</yellow>"
+
+  studio-save:
+    slot: 22
+    material: "STRUCTURE_BLOCK"
+    name: "<light_purple><bold>Lưu Cấu Trúc Schematic</bold></light_purple>"
+    lore:
+      - "<gray>Xuất phòng trong studio thành file NBT</gray>"
+      - "<gray>và lưu các tọa độ tương đối.</gray>"
+      - ""
+      - "<yellow>▶ Nhấp để xuất schematic</yellow>"
+
+  delete-arena:
+    slot: 49
+    material: "TNT"
+    name: "<red><bold>Xóa Arena</bold></red>"
+    lore:
+      - "<gray>Xóa vĩnh viễn cấu hình arena này.</gray>"
+      - ""
+      - "<red>▶ Nhấp để xóa</red>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Quay Lại Danh Sách Arena</bold></red>"
+    lore:
+      - "<gray>Trở về danh sách arena."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
+      - 13
+      - 17
+      - 18
+      - 19
+      - 20
+      - 23
+      - 24
+      - 25
+      - 26
+      - 27
+      - 30
+      - 34
+      - 35
+      - 36
+      - 37
+      - 38
+      - 39
+      - 40
+      - 41
+      - 42
+      - 43
+      - 44
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53

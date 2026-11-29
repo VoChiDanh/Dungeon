@@ -1,0 +1,53 @@
+# ==============================================================================
+#                 DUNGEON - CẤU HÌNH GIAO DIỆN DANH SÁCH DUNGEON
+# ==============================================================================
+
+title: "<gradient:#ffaa00:#ff5555><bold>Danh Sách Dungeon</bold></gradient>"
+size: 54
+
+items:
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 45
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53
+
+  close-button:
+    slot: 49
+    material: "BARRIER"
+    name: "<red><bold>Đóng Menu</bold></red>"
+    lore:
+      - "<gray>Nhấp để đóng danh sách dungeon."
+
+  previous-page:
+    slot: 45
+    material: "ARROW"
+    name: "<yellow><bold>« Trang Trước</bold></yellow>"
+    lore:
+      - "<gray>Trở về trang <white><page></white>."
+
+  next-page:
+    slot: 53
+    material: "ARROW"
+    name: "<yellow><bold>Trang Tiếp »</bold></yellow>"
+    lore:
+      - "<gray>Đến trang <white><page></white>."
+
+arena-format:
+  name: "<gradient:#ffaa00:#ff5555><bold><arena_name></bold></gradient>"
+  lore-header:
+    - "<gray>Thời gian: <white><duration> phút</white></gray>"
+    - "<gray>Số người: <white><min_players> - <max_players></white></gray>"
+    - "<gray>Số mạng: <white><lives> mạng</white></gray>"
+    - "<gray>Số waves: <white><waves> đợt</white></gray>"
+    - ""
+  lore-footer:
+    - ""
+    - "<green>▶ Nhấp để tham gia phòng chờ!</green>"

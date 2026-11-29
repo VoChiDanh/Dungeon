@@ -1,0 +1,45 @@
+# ==============================================================================
+#                 DUNGEON - WAVE LIST EDITOR GUI CONFIGURATION
+# ==============================================================================
+
+title: "<gold><bold>Waves - <arena_id></bold></gold>"
+size: 54
+
+items:
+  add-wave:
+    slot: 49
+    material: "EMERALD"
+    name: "<green><bold>+ Add New Wave</bold></green>"
+    lore:
+      - "<gray>Append a new wave to this dungeon arena."
+      - "<yellow>▶ Click to create Wave #<next_wave></yellow>"
+
+  back-button:
+    slot: 45
+    material: "BARRIER"
+    name: "<red><bold>« Back to Arena Settings</bold></red>"
+    lore:
+      - "<gray>Return to arena settings."
+
+  border:
+    material: "GRAY_STAINED_GLASS_PANE"
+    name: " "
+    slots:
+      - 46
+      - 47
+      - 48
+      - 50
+      - 51
+      - 52
+      - 53
+
+wave-format:
+  name: "<aqua><bold>Wave #<wave_number></bold></aqua>"
+  lore:
+    - "<gray>Condition: <yellow><condition></yellow></gray>"
+    - "<gray>Countdown: <white><delay>s</white></gray>"
+    - "<gray>Total Mobs: <white><mob_count></white></gray>"
+    - "<gray>Spawners: <white><spawner_count></white></gray>"
+    - ""
+    - "<green>▶ Left-Click to Edit Wave</green>"
+    - "<red>▶ Right-Click to Delete Wave</red>"

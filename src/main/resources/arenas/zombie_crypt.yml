@@ -1,0 +1,156 @@
+id: "zombie_crypt"
+display-name: "<gradient:#ff5555:#ffaa00>Crypt of the Undead</gradient>"
+description:
+  - "<gray>An ancient crypt crawling with hostile creatures.</gray>"
+  - "<yellow>Difficulty: <red>Medium</red></yellow>"
+  - "<aqua>Waves: 3 Waves</aqua>"
+icon: "ZOMBIE_HEAD"
+instance-mode: "WORLD_BASED"
+schematic-file: "zombie_crypt.nbt"
+enabled: true
+
+settings:
+  min-players: 1
+  max-players: 4
+  time-limit-seconds: 300
+  lives-per-player: 3
+  cooldown-seconds: 60
+
+locations:
+  lobby:
+    world: "world"
+    x: 100.5
+    y: 64.0
+    z: 100.5
+    yaw: 0.0
+    pitch: 0.0
+  start:
+    world: "world"
+    x: 150.5
+    y: 60.0
+    z: 150.5
+    yaw: 90.0
+    pitch: 0.0
+  exit:
+    world: "world"
+    x: 0.5
+    y: 64.0
+    z: 0.5
+    yaw: 0.0
+    pitch: 0.0
+
+rules:
+  allow-block-break: false
+  allow-block-place: false
+  allow-pvp: false
+  keep-inventory-on-death: true
+  allow-hunger: true
+
+gates:
+  gate_wave_2:
+    open-at-wave: 2
+    closed-material: "IRON_BARS"
+    blocks:
+      1:
+        world: "world"
+        x: 160.0
+        y: 60.0
+        z: 150.0
+      2:
+        world: "world"
+        x: 160.0
+        y: 61.0
+        z: 150.0
+
+waves:
+  1:
+    display-name: "<yellow>Wave 1: Undead Awakening</yellow>"
+    delay-seconds: 5
+    condition:
+      type: "KILL_ALL"
+    spawners:
+      1:
+        world: "world"
+        x: 155.5
+        y: 60.0
+        z: 155.5
+      2:
+        world: "world"
+        x: 145.5
+        y: 60.0
+        z: 145.5
+    mobs:
+      1:
+        provider: "VANILLA"
+        type: "ZOMBIE"
+        name: "<gray>Crypt Zombie</gray>"
+        amount: 6
+        health: 20.0
+        damage: 3.0
+        speed: 0.23
+        equipment:
+          helmet:
+            type: "LEATHER_HELMET"
+          weapon:
+            type: "WOODEN_SWORD"
+  2:
+    display-name: "<gold>Wave 2: Skeletal Legion</gold>"
+    delay-seconds: 5
+    condition:
+      type: "KILL_ALL"
+    spawners:
+      1:
+        world: "world"
+        x: 170.5
+        y: 60.0
+        z: 150.5
+    mobs:
+      1:
+        provider: "VANILLA"
+        type: "SKELETON"
+        name: "<yellow>Skeleton Archer</yellow>"
+        amount: 4
+        health: 20.0
+        damage: 4.0
+        speed: 0.25
+        equipment:
+          weapon:
+            type: "BOW"
+  3:
+    display-name: "<red><bold>Wave 3: Dungeon Overlord</bold></red>"
+    delay-seconds: 8
+    condition:
+      type: "KILL_ALL"
+    spawners:
+      1:
+        world: "world"
+        x: 180.5
+        y: 60.0
+        z: 150.5
+    mobs:
+      1:
+        provider: "VANILLA"
+        type: "ZOMBIE"
+        name: "<red><bold>Crypt Lord</bold></red>"
+        amount: 1
+        health: 150.0
+        damage: 8.0
+        speed: 0.28
+        equipment:
+          helmet:
+            type: "DIAMOND_HELMET"
+          chestplate:
+            type: "DIAMOND_CHESTPLATE"
+          weapon:
+            type: "DIAMOND_AXE"
+
+rewards:
+  exp:
+    provider: "EXP"
+    amount: 500
+  msg:
+    provider: "COMMAND"
+    command: "tell %player% Congratulations! You have conquered the Crypt of the Undead!"
+  vault_money:
+    provider: "VAULT"
+    amount: 250.0
