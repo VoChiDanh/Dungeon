@@ -183,11 +183,11 @@ public final class DungeonGameListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onAsyncChat(@NotNull AsyncChatEvent event) {
         Player player = event.getPlayer();
+        if (!plugin.getEditorManager().hasPendingInput(player.getUniqueId())) {
+            return;
+        }
+        event.setCancelled(true);
         String plain = PlainTextComponentSerializer.plainText().serialize(event.message());
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (plugin.getEditorManager().handleChatInput(player, plain)) {
-                event.setCancelled(true);
-            }
-        });
+        Bukkit.getScheduler().runTask(plugin, () -> plugin.getEditorManager().handleChatInput(player, plain));
     }
 }

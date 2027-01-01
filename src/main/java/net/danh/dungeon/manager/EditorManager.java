@@ -45,6 +45,10 @@ public final class EditorManager {
         pendingChatInputs.put(player.getUniqueId(), onInput);
     }
 
+    public boolean hasPendingInput(@NotNull UUID playerUuid) {
+        return pendingChatInputs.containsKey(playerUuid);
+    }
+
     public boolean handleChatInput(@NotNull Player player, @NotNull String message) {
         Consumer<String> callback = pendingChatInputs.remove(player.getUniqueId());
         if (callback == null) {

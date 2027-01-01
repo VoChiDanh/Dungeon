@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
@@ -94,9 +95,14 @@ public final class ItemBuilder {
     }
 
     @NotNull
+    private static Component noItalic(@NotNull Component component) {
+        return component.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
+    @NotNull
     public ItemBuilder name(@Nullable String name) {
         if (meta != null && name != null) {
-            meta.displayName(TextUtil.parse(name));
+            meta.displayName(noItalic(TextUtil.parse(name)));
         }
         return this;
     }
@@ -104,7 +110,7 @@ public final class ItemBuilder {
     @NotNull
     public ItemBuilder name(@Nullable Component component) {
         if (meta != null && component != null) {
-            meta.displayName(component);
+            meta.displayName(noItalic(component));
         }
         return this;
     }
@@ -112,7 +118,11 @@ public final class ItemBuilder {
     @NotNull
     public ItemBuilder lore(@Nullable List<String> loreLines) {
         if (meta != null && loreLines != null) {
-            meta.lore(ComponentUtil.parseList(loreLines));
+            List<Component> parsed = new ArrayList<>();
+            for (Component line : ComponentUtil.parseList(loreLines)) {
+                parsed.add(noItalic(line));
+            }
+            meta.lore(parsed);
         }
         return this;
     }
@@ -120,7 +130,11 @@ public final class ItemBuilder {
     @NotNull
     public ItemBuilder loreComponents(@Nullable List<Component> loreComponents) {
         if (meta != null && loreComponents != null) {
-            meta.lore(loreComponents);
+            List<Component> parsed = new ArrayList<>();
+            for (Component line : loreComponents) {
+                parsed.add(noItalic(line));
+            }
+            meta.lore(parsed);
         }
         return this;
     }
@@ -131,7 +145,7 @@ public final class ItemBuilder {
             List<Component> currentLore = meta.lore();
             List<Component> components = currentLore != null ? new ArrayList<>(currentLore) : new ArrayList<>();
             for (String line : loreLines) {
-                components.add(TextUtil.parse(line));
+                components.add(noItalic(TextUtil.parse(line)));
             }
             meta.lore(components);
         }

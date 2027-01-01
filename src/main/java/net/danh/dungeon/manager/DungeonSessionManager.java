@@ -52,6 +52,7 @@ import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.scheduler.BukkitTask;
@@ -675,6 +676,12 @@ public final class DungeonSessionManager {
     public void handleMobDeath(@NotNull Entity entity) {
         for (DungeonSession session : activeSessions.values()) {
             if (session.removeAliveMob(entity.getUniqueId())) {
+                if (entity instanceof LivingEntity living && living.getKiller() != null) {
+                    DungeonPlayer dp = session.getPlayers().get(living.getKiller().getUniqueId());
+                    if (dp != null) {
+                        dp.incrementKill();
+                    }
+                }
                 session.updateBossBar();
                 break;
             }
@@ -765,6 +772,9 @@ public final class DungeonSessionManager {
     }
 
     public void endSession(@NotNull DungeonSession session, @NotNull DungeonState state) {
+        if (activeSessions.remove(session.getSessionId()) == null && state == DungeonState.CLEANUP) {
+            return;
+        }
         session.setState(state);
         if (!session.isVictoryHandled()) {
             DungeonEndEvent endEvent = new DungeonEndEvent(session, state);
@@ -829,9 +839,7 @@ public final class DungeonSessionManager {
 
         // Instance cleanup
         DungeonInstanceEngine engine = getEngine(session.getArena().getInstanceMode());
-        engine.cleanupSession(session).thenRun(() -> {
-            activeSessions.remove(session.getSessionId());
-        });
+        engine.cleanupSession(session);
     }
 
     private void distributeRewards(@NotNull DungeonSession session) {
