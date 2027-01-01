@@ -1,0 +1,13 @@
+---
+layout: default
+---
+<article class="doc-article doc-home">
+    <header class="hero">
+        <span class="badge">Paper 1.21+ · Java 21/25 · v27.1.0</span>
+        <h1>{{ page.title | default: site.title }}</h1>
+        {% if page.subtitle %}<p class="hero-sub">{{ page.subtitle }}</p>{% endif %}
+    </header>
+    <div class="doc-body">
+        {{ content }}
+    </div>
+</article>

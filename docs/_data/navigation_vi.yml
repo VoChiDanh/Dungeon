@@ -1,0 +1,40 @@
+- title: Tổng quan
+  links:
+    - title: Trang chủ
+      url: /vi/
+    - title: Bắt đầu nhanh
+      url: /vi/getting-started.html
+    - title: Cấu hình (config.yml)
+      url: /vi/configuration.html
+    - title: Hệ thống Lệnh
+      url: /vi/commands.html
+    - title: Quyền hạn (Permissions)
+      url: /vi/permissions.html
+
+- title: Xây dựng Dungeon
+  links:
+    - title: Cấu trúc Arena YAML
+      url: /vi/arena-files.html
+    - title: Stage Actions (23 loại)
+      url: /vi/stage-actions.html
+    - title: Phần thưởng & Affixes
+      url: /vi/rewards-affixes.html
+    - title: Trình sửa In-Game Editor
+      url: /vi/editor.html
+    - title: World & Schematic Studio
+      url: /vi/world-schematic.html
+    - title: File Arena Mẫu
+      url: /vi/example-arena.html
+
+- title: Hệ thống & API
+  links:
+    - title: Mạng sống & Cooldown
+      url: /vi/lives-cooldowns.html
+    - title: BXH & Holograms
+      url: /vi/leaderboards-holograms.html
+    - title: Ngôn ngữ & Giao diện
+      url: /vi/languages.html
+    - title: Tích hợp Plugin (Hooks)
+      url: /vi/integrations.html
+    - title: Developer API
+      url: /vi/developer-api.html

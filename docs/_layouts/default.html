@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ page.lang | default: site.lang | default: 'en' }}">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+    <meta content="{{ page.description | default: site.description }}" name="description">
+    <link href="{{ '/assets/css/style.css' | relative_url }}" rel="stylesheet">
+</head>
+<body>
+<div class="shell">
+    {% include sidebar.html %}
+    <main class="content">
+        <div class="topbar">
+            <div class="topbar-meta">
+                {% if page.lang == 'vi' %}Phiên bản Plugin: <strong>v27.1.0</strong>{% else %}Plugin Version: <strong>v27.1.0</strong>{% endif %}
+            </div>
+            <div class="lang-switch" aria-label="Language switcher">
+                {% if page.lang == 'vi' %}
+                    <a class="lang-btn" href="{{ page.en_url | default: '/' | relative_url }}">EN</a>
+                    <span class="lang-btn active">VI</span>
+                {% else %}
+                    <span class="lang-btn active">EN</span>
+                    <a class="lang-btn" href="{{ page.vi_url | default: '/vi/' | relative_url }}">VI</a>
+                {% endif %}
+            </div>
+        </div>
+        {{ content }}
+    </main>
+</div>
+</body>
+</html>

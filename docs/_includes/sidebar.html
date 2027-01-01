@@ -1,0 +1,31 @@
+<aside class="sidebar">
+    <a class="brand" href="{% if page.lang == 'vi' %}{{ '/vi/' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">
+        <div class="brand-mark">DG</div>
+        <div>
+            <strong>Dungeon Wiki</strong>
+            <small>{% if page.lang == 'vi' %}Tài liệu chính thức v27.1.0{% else %}Official Docs v27.1.0{% endif %}</small>
+        </div>
+    </a>
+
+    {% if page.lang == 'vi' %}
+        {% assign nav_sections = site.data.navigation_vi %}
+    {% else %}
+        {% assign nav_sections = site.data.navigation %}
+    {% endif %}
+
+    {% for section in nav_sections %}
+        <div class="nav-section">
+            <div class="nav-title">{{ section.title }}</div>
+            <ul class="nav-list">
+                {% for link in section.links %}
+                    {% assign full_url = link.url | relative_url %}
+                    <li>
+                        <a class="nav-link{% if page.url == link.url %} active{% endif %}" href="{{ full_url }}">
+                            {{ link.title }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endfor %}
+</aside>

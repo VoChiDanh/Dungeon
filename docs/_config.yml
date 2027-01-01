@@ -1,0 +1,23 @@
+title: Dungeon Wiki
+description: Complete documentation for the Dungeon Paper 1.21+ plugin (v27.1.0).
+lang: en
+markdown: kramdown
+highlighter: rouge
+
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+defaults:
+  - scope:
+      path: ""
+      type: "pages"
+    values:
+      layout: page
+      lang: en
+  - scope:
+      path: "vi"
+      type: "pages"
+    values:
+      layout: page
+      lang: vi
