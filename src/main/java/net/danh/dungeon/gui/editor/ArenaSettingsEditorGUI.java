@@ -1,6 +1,7 @@
 package net.danh.dungeon.gui.editor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.danh.dungeon.Dungeon;
 import net.danh.dungeon.gui.CustomGUI;
@@ -9,6 +10,7 @@ import net.danh.dungeon.model.DungeonInstanceMode;
 import net.danh.dungeon.model.DungeonRules;
 import net.danh.dungeon.model.RelativeVector;
 import net.danh.dungeon.util.ItemBuilder;
+import net.danh.dungeon.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -111,6 +113,24 @@ public final class ArenaSettingsEditorGUI implements CustomGUI {
             setItem("studio-tp", 21, placeholders);
             setItem("studio-save", 22, placeholders);
         }
+
+        // Stages, Advanced YAML & Public visibility
+        String stagesName = plugin.getLanguageManager().getRawString("editor.btn-stages", player, "<gold><bold>Stages & Actions</bold></gold>");
+        String yamlName = plugin.getLanguageManager().getRawString("editor.btn-yaml", player, "<light_purple><bold>Advanced YAML Editor</bold></light_purple>");
+        String pubName = plugin.getLanguageManager().getRawString(
+                arena.isPublicArena() ? "editor.btn-public-yes" : "editor.btn-public-no", player,
+                arena.isPublicArena() ? "<green>Public: YES</green>" : "<red>Public: NO</red>");
+
+        inventory.setItem(23, new ItemBuilder(Material.BOOK)
+                .name(TextUtil.parse(stagesName))
+                .lore(List.of("<gray>Stages: <yellow>" + arena.getStages().size() + "</yellow>"))
+                .build());
+        inventory.setItem(24, new ItemBuilder(Material.COMMAND_BLOCK)
+                .name(TextUtil.parse(yamlName))
+                .build());
+        inventory.setItem(25, new ItemBuilder(arena.isPublicArena() ? Material.ENDER_EYE : Material.ENDER_PEARL)
+                .name(TextUtil.parse(pubName))
+                .build());
 
         // Actions
         setItem("delete-arena", 49, placeholders);
@@ -260,6 +280,15 @@ public final class ArenaSettingsEditorGUI implements CustomGUI {
             plugin.getEditorManager().setupStudioForAdmin(player, arena);
         } else if (slot == studioSaveSlot && arena.getInstanceMode() == DungeonInstanceMode.SCHEMATIC_BASED) {
             plugin.getEditorManager().saveStudioSchematic(player, arena);
+            populate();
+        } else if (slot == 23) {
+            new StageListEditorGUI(plugin, player, arena).open();
+        } else if (slot == 24) {
+            new AdvancedYamlEditorGUI(plugin, player, arena, "", 0,
+                    () -> new ArenaSettingsEditorGUI(plugin, player, arena).open()).open();
+        } else if (slot == 25) {
+            arena.setPublicArena(!arena.isPublicArena());
+            plugin.getArenaManager().saveArena(arena);
             populate();
         } else if (slot == deleteSlot) {
             plugin.getArenaManager().removeArena(arena.getId());

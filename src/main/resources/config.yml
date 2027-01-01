@@ -5,6 +5,23 @@
 # General settings
 general:
   debug-mode: false
+  regenerate-default-templates: false
+
+# Command Roots & Aliases
+commands:
+  dungeon: "dungeon"
+  dungeon-aliases:
+    - "dg"
+    - "inst"
+  admin: "dungeonadmin"
+  admin-aliases:
+    - "dgadmin"
+    - "dga"
+  standalone-party-enabled: true
+  party: "party"
+  party-aliases:
+    - "p"
+    - "pt"
 
 # Language & Internationalization
 language:
@@ -28,6 +45,54 @@ schematic-instance:
 gameplay:
   default-lives: 3
   countdown-seconds: 10
+  block-commands: true
+  block-teleport-commands: false
+  allowed-commands:
+    - "/dungeon"
+    - "/dg"
+    - "/party"
+  kick-countdown:
+    # ACTIONBAR, TITLE, CHAT, or NONE
+    display-type: "ACTIONBAR"
+
+# BossBar Format
+bossbar:
+  format: "<gradient:#ffaa00:#ff5555><arena></gradient> <gray>| Wave <wave>/<total_waves> | <time>s | Mobs: <mobs></gray>"
+
+# Hologram Drops
+hologram-drops:
+  enabled: true
+
+# Global Lives System
+lives:
+  default-max-lives: 3
+  default-start-lives: 3
+  regen-interval-seconds: 3600
+  regen-amount: 1
+
+# Special Consumable & Key Items
+items:
+  life-crystal:
+    material: "NETHER_STAR"
+    name: "<gradient:#ff55ff:#aa00ff><bold>Soul Crystal</bold></gradient>"
+    lore:
+      - "<gray>Right-click to restore <green>+1 Life</green></gray>"
+      - "<gray>Or use <yellow>/dungeon revive <player></yellow> in a dungeon.</gray>"
+  cooldown-reset:
+    material: "PAPER"
+    name: "<aqua><bold>Cooldown Reset Ticket</bold></aqua>"
+    lore:
+      - "<gray>Right-click to reset all dungeon cooldowns.</gray>"
+  cooldown-reduce:
+    material: "CLOCK"
+    name: "<gold><bold>Cooldown Reduce Ticket</bold></gold> <gray>(<yellow>-<seconds>s</yellow>)</gray>"
+    lore:
+      - "<gray>Right-click to reduce all dungeon cooldowns by <yellow><seconds>s</yellow>.</gray>"
+  dungeon-key:
+    material: "TRIPWIRE_HOOK"
+    name: "<gold><bold>Dungeon Key</bold></gold> <gray>(<yellow><key_id></yellow>)</gray>"
+    lore:
+      - "<gray>Used to unlock sealed dungeon gates or chests.</gray>"
 
 # Audio / Sound Effects
 sounds:
@@ -42,6 +107,10 @@ sounds:
 party:
   max-members: 4
   invite-timeout-seconds: 60
+  allow-friendly-fire: false
+  max-join-distance: 50.0
+  # EQUAL or LEADER_ONLY
+  reward-share-mode: "EQUAL"
   mob-scaling-enabled: true
   mob-scaling-per-player: 0.5
 
@@ -62,13 +131,68 @@ leaderboard:
   max-entries: 10
   cache-ttl-seconds: 60
   date-format: "yyyy-MM-dd HH:mm"
+  # ALL_MEMBERS or LEADER_ONLY
+  top-awarded-to: "ALL_MEMBERS"
 
-# Async Database (SQLite + HikariCP)
+# Async Database (SQLite or MySQL + HikariCP)
 database:
+  type: "sqlite"
   file: "dungeon_leaderboard.db"
+  host: "localhost"
+  port: 3306
+  database: "dungeon"
+  username: "root"
+  password: ""
   pool:
+    # Maximum pool size & timeouts
     maximum-pool-size: 5
     minimum-idle: 1
     idle-timeout-ms: 30000
     max-lifetime-ms: 60000
     connection-timeout-ms: 10000
+
+# Roulette Reward GUI
+roulette:
+  enabled: true
+  title: "<gold><bold>Reward Spin</bold></gold>"
+  border-material: "BLACK_STAINED_GLASS_PANE"
+  pointer-material: "HOPPER"
+  sounds:
+    tick: "block.note_block.hat"
+    finish: "entity.player.levelup"
+
+# Non-Roulette Mystery Chest Reward GUI
+reward-gui:
+  title: "<gold><bold>Dungeon Rewards</bold></gold>"
+  claim-sound: "entity.player.levelup"
+  chest-icon:
+    name: "<gold><bold>Mystery Chest</bold></gold>"
+    lore:
+      - "<gray>Click to open! Remaining: <yellow><remaining></yellow></gray>"
+
+# Mythic+ Affix Settings
+affixes-settings:
+  volcanic:
+    damage: 10.0
+    radius: 3.0
+    delay-ticks: 40
+    chance: 0.25
+  vampiric:
+    heal-percentage: 0.5
+
+# Native TextDisplay Hologram Leaderboards
+hologram-leaderboard:
+  update-interval-seconds: 300
+  view-range: 64.0
+  header: "<gradient:#ffd700:#ffaa00><bold>TOP <category> - <arena></bold></gradient>"
+  line-format: "<yellow>#<rank></yellow> <white><name></white> <gray>-</gray> <aqua><value></aqua>"
+
+# Discord Webhooks
+webhooks:
+  enabled: false
+  url: ""
+  embed-title: "Dungeon Cleared!"
+  embed-color: 5814783
+  embed-description: "Map: **%dungeon%**\nTime: **%time%**\nRank: **%rank%**\nPlayers: **%players%**"
+  connect-timeout-ms: 5000
+  read-timeout-ms: 5000

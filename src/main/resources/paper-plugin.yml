@@ -18,6 +18,30 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: true
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    MythicLib:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    MMOItems:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    WorldEdit:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    FastAsyncWorldEdit:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Multiverse-Inventories:
+      load: BEFORE
+      required: false
+      join-classpath: true
 
 permissions:
   dungeon.use:
@@ -26,3 +50,6 @@ permissions:
   dungeon.admin:
     description: "Quyền quản trị viên quản lý, cấu hình và mở GUI Editor của Dungeon"
     default: op
+  dungeon.top.ignore:
+    description: "Bỏ qua người chơi khỏi bảng xếp hạng Dungeon"
+    default: false

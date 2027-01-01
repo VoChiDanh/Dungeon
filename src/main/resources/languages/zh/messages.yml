@@ -1,0 +1,96 @@
+# ==============================================================================
+#                       DUNGEON - CHINESE LANGUAGE BUNDLE
+# ==============================================================================
+
+prefix: "<gradient:#ffaa00:#ff5555>[Dungeon]</gradient> "
+
+general:
+  no-permission: "<prefix><red>您没有权限执行此命令！</red>"
+  player-only: "<prefix><red>此命令只能由游戏内玩家执行！</red>"
+  reload-success: "<prefix><green>已成功重载所有副本配置与语言文件！</green>"
+  invalid-number: "<prefix><red>输入的不是有效数字！</red>"
+  cancelled: "<prefix><yellow>已取消输入操作。</yellow>"
+  cancel-hint: "<gray>(在聊天栏输入 '<red>cancel</red>' 取消)</gray>"
+  unknown-player: "未知"
+  player-not-found: "<prefix><red>未找到玩家 <yellow><player></yellow>！</red>"
+  all: "全部"
+
+commands:
+  dungeon:
+    usage: "<prefix><yellow>用法: <white>/dungeon</white> 浏览副本，或 <white>/dungeon leave</white> 退出。</yellow>"
+    join-usage: "<prefix><yellow>用法: <white>/dungeon join <副本ID></white></yellow>"
+    language-usage: "<prefix><yellow>用法: <white>/dungeon lang <语言代码|auto></white></yellow>"
+    language-changed: "<prefix><green>您的语言已切换为: <yellow><lang></yellow></green>"
+    party-usage: "<prefix><yellow>组队命令: <white>/dungeon party <create|invite|accept|kick|leave|promote|disband|info|chat></white></yellow>"
+    party-invite-usage: "<prefix><yellow>用法: <white>/dungeon party invite <玩家></white></yellow>"
+    party-kick-usage: "<prefix><yellow>用法: <white>/dungeon party kick <玩家></white></yellow>"
+    party-chat-usage: "<prefix><yellow>用法: <white>/dungeon party chat <消息></white></yellow>"
+    top-usage: "<prefix><yellow>用法: <white>/dungeon top <副本ID></white></yellow>"
+    revive-usage: "<prefix><yellow>用法: <white>/dungeon revive <玩家></white></yellow>"
+  admin:
+    usage: "<prefix><yellow>管理员命令: <white>/dungeonadmin <editor|create|delete|reload|studio|savestudio|spectate|getkey|top|lives|givelifeitem|cooldown|givecooldownitem|hologram|stage|import></white></yellow>"
+    create-usage: "<prefix><yellow>用法: <white>/dungeonadmin create <id> [WORLD_BASED|SCHEMATIC_BASED]</white></yellow>"
+    delete-usage: "<prefix><yellow>用法: <white>/dungeonadmin delete <id></white></yellow>"
+    resetcooldown-usage: "<prefix><yellow>用法: <white>/dungeonadmin resetcooldown <玩家> [副本]</white></yellow>"
+    cooldown-reset: "<prefix><green>已重置 <yellow><player></yellow> 在 <yellow><arena></yellow> 的冷却！</green>"
+    cooldown-check: "<prefix><gray><yellow><player></yellow> 在 <aqua><arena></aqua> 的冷却: <yellow><time></yellow></gray>"
+    cooldown-reduced: "<prefix><green>已将 <yellow><player></yellow> 的所有冷却减少 <yellow><seconds>秒</yellow>！</green>"
+    cooldown-item-given: "<prefix><green>已给予 <yellow><player></yellow> <yellow><amount>个</yellow> 冷却重置/缩减券！</green>"
+    key-given: "<prefix><green>已获得 <yellow><amount>把</yellow> 钥匙 <aqua><key></aqua>！</green>"
+    top-reset: "<prefix><green>已重置 <yellow><arena></yellow> 的排行榜！</green>"
+    top-reset-player: "<prefix><green>已重置 <yellow><player></yellow> 的排行榜数据！</green>"
+    lives-updated: "<prefix><green>已更新 <yellow><player></yellow> 的生命数: <light_purple><lives>/<max></light_purple></green>"
+    life-item-given: "<prefix><green>已给予 <yellow><player></yellow> <yellow><amount>个</yellow> 灵魂水晶！</green>"
+    hologram-created: "<prefix><green>已创建全息排行榜: <yellow><id></yellow></green>"
+    hologram-moved: "<prefix><green>已将全息图 <yellow><id></yellow> 移动至您的位置！</green>"
+    hologram-deleted: "<prefix><red>已删除全息图 <yellow><id></yellow>！</red>"
+    stage-inserted: "<prefix><green>已在 <aqua><arena></aqua> 插入第 <yellow><stage></yellow> 阶段！</green>"
+    import-success: "<prefix><green>已从 SinceDungeon 导入 <yellow><count></yellow> 个副本！</green>"
+
+  action-picker-title: "<dark_purple><bold>选择 Action 类型</bold></dark_purple>"
+  yaml-lore-value: "<gray>值: <white><value></white>"
+  yaml-lore-edit: "<green>左键: 编辑 | 右键: 切换/当前位置</green>"
+  yaml-lore-delete: "<red>Shift+右键: 删除</red>"
+  stage-name: "<gold>Stage #<stage></gold>"
+  stage-lore-actions: "<gray>Action 数量: <yellow><count></yellow>"
+  stage-lore-edit: "<green>左键: 编辑 Actions</green>"
+  action-lore-type: "<gray>类型: <aqua><type></aqua>"
+  action-lore-edit: "<green>左键: 编辑参数</green>"
+  action-picker-lore: "<green>点击添加到 Stage #<stage></green>"
+
+dungeon:
+  kick-countdown: "<yellow>将在 <gold><seconds>秒</gold> 后传送离开...</yellow>"
+  kick-countdown-sub: "<gray>恭喜通关！</gray>"
+
+lives:
+  status: "<prefix><gray>当前生命: <light_purple><lives>/<max></light_purple> (下次恢复: <yellow><regen></yellow>)</gray>"
+  not-enough: "<prefix><red>您的生命数不足，无法进入此副本！</red>"
+  already-full: "<prefix><yellow>您的生命数已满！</yellow>"
+  crystal-used: "<prefix><green>使用了灵魂水晶！生命: <light_purple><lives>/<max></light_purple></green>"
+  revive-not-spectating: "<prefix><red><player> 当前不处于旁观模式！</red>"
+  revive-no-crystal: "<prefix><red>您需要背包中有灵魂水晶才能复活队友！</red>"
+  revive-success: "<prefix><green>您复活了 <yellow><player></yellow>！</green>"
+  revived-by: "<prefix><green>您被 <yellow><player></yellow> 复活了！</green>"
+
+cooldown:
+  reset-ticket-used: "<prefix><green>您的所有副本冷却已重置！</green>"
+  reduce-ticket-used: "<prefix><green>您的所有副本冷却已减少 <yellow><seconds>秒</yellow>！</green>"
+
+gui:
+  prev-page: "<yellow>上一页</yellow>"
+  next-page: "<yellow>下一页</yellow>"
+  back: "<red>返回</red>"
+
+top:
+  category-fastest: "<gold>最快通关</gold>"
+  category-partyfastest: "<yellow>组队最快</yellow>"
+  category-kills: "<red>最多击杀</red>"
+  category-clears: "<aqua>最多通关</aqua>"
+  stat-entry: "<yellow>#<rank></yellow> <white><player></white> <gray>-</gray> <aqua><value></aqua>"
+
+placeholder:
+  cooldown-ready: "就绪"
+  top-empty: "---"
+
+requirement:
+  placeholder-missing: "<prefix><red>您不满足进入条件: <yellow><check></yellow></red>"

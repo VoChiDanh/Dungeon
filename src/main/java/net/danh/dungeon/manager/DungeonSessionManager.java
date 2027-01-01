@@ -2,18 +2,24 @@ package net.danh.dungeon.manager;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import net.danh.dungeon.Dungeon;
+import net.danh.dungeon.api.action.StageAction;
+import net.danh.dungeon.api.action.StageActionContext;
+import net.danh.dungeon.api.action.StageActionProvider;
 import net.danh.dungeon.api.condition.WaveConditionProvider;
 import net.danh.dungeon.api.event.DungeonEndEvent;
 import net.danh.dungeon.api.event.DungeonMobSpawnEvent;
 import net.danh.dungeon.api.event.DungeonPlayerJoinEvent;
 import net.danh.dungeon.api.event.DungeonPlayerLeaveEvent;
 import net.danh.dungeon.api.event.DungeonRewardDistributeEvent;
+import net.danh.dungeon.api.event.DungeonStageCompleteEvent;
 import net.danh.dungeon.api.event.DungeonStartEvent;
 import net.danh.dungeon.api.event.DungeonWaveCompleteEvent;
 import net.danh.dungeon.api.event.DungeonWaveStartEvent;
@@ -25,18 +31,22 @@ import net.danh.dungeon.gui.LootChestGUI;
 import net.danh.dungeon.instance.DungeonInstanceEngine;
 import net.danh.dungeon.instance.SchematicInstanceEngine;
 import net.danh.dungeon.instance.WorldInstanceEngine;
+import net.danh.dungeon.model.ActionDefinition;
 import net.danh.dungeon.model.DungeonArena;
 import net.danh.dungeon.model.DungeonGate;
 import net.danh.dungeon.model.DungeonInstanceMode;
 import net.danh.dungeon.model.DungeonPlayer;
 import net.danh.dungeon.model.DungeonSession;
+import net.danh.dungeon.model.DungeonStage;
 import net.danh.dungeon.model.DungeonState;
 import net.danh.dungeon.model.DungeonWave;
 import net.danh.dungeon.party.DungeonParty;
 import net.danh.dungeon.util.SoundUtil;
+import net.danh.dungeon.util.TextUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
@@ -168,6 +178,17 @@ public final class DungeonSessionManager {
                     plugin.getMessageManager().sendMessage(player, "dungeon.party-member-missing-requirements", Map.of("player", member.getName()));
                     return false;
                 }
+                if (arena.getRequiredLivesToJoin() > 0
+                        && plugin.getLivesManager().getLives(mUuid) < arena.getRequiredLivesToJoin()) {
+                    plugin.getMessageManager().sendMessage(player, "lives.not-enough");
+                    return false;
+                }
+                double maxDist = plugin.getConfigManager().getPartyMaxJoinDistance();
+                if (maxDist > 0 && (!member.getWorld().equals(player.getWorld())
+                        || member.getLocation().distanceSquared(player.getLocation()) > maxDist * maxDist)) {
+                    plugin.getMessageManager().sendMessage(player, "dungeon.party-member-too-far", Map.of("player", member.getName()));
+                    return false;
+                }
                 members.add(member);
             }
 
@@ -208,6 +229,11 @@ public final class DungeonSessionManager {
         }
 
         if (!plugin.getRequirementRegistry().checkRequirements(player, arena.getRequirementsSection())) {
+            return false;
+        }
+        if (arena.getRequiredLivesToJoin() > 0
+                && plugin.getLivesManager().getLives(player.getUniqueId()) < arena.getRequiredLivesToJoin()) {
+            plugin.getMessageManager().sendMessage(player, "lives.not-enough");
             return false;
         }
 
@@ -258,6 +284,17 @@ public final class DungeonSessionManager {
 
         session.removePlayer(pId);
         playerToSession.remove(pId);
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            player.setGameMode(GameMode.SURVIVAL);
+        }
+        if (session.getState() == DungeonState.RUNNING) {
+            if (session.getArena().isCooldownOnLeave()) {
+                plugin.getCooldownManager().applyCooldown(pId, session.getArena());
+            }
+            if (session.getArena().getLivesDeductedOnLeave() > 0) {
+                plugin.getLivesManager().reduceLives(pId, session.getArena().getLivesDeductedOnLeave());
+            }
+        }
         player.hideBossBar(session.getBossBar());
 
         if (plugin.getSnapshotManager().hasSnapshot(pId)) {
@@ -285,7 +322,7 @@ public final class DungeonSessionManager {
                 case STARTING -> tickStarting(session);
                 case RUNNING -> tickRunning(session);
                 case NEXT_WAVE_COUNTDOWN -> tickNextWaveCountdown(session);
-                case VICTORY -> endSession(session, DungeonState.VICTORY);
+                case VICTORY -> tickVictoryDelay(session);
                 case DEFEAT -> endSession(session, DungeonState.DEFEAT);
                 case CLEANUP -> endSession(session, DungeonState.CLEANUP);
                 default -> {
@@ -338,7 +375,29 @@ public final class DungeonSessionManager {
                 }
                 session.setState(DungeonState.RUNNING);
                 session.setCurrentWaveIndex(0);
-                startWave(session);
+                session.setBossBarFormat(plugin.getConfigManager().getRawConfig().getString(
+                        "bossbar.format",
+                        "<gradient:#ffaa00:#ff5555><arena></gradient> <gray>| Wave <wave>/<total_waves> | <time>s | Mobs: <mobs></gray>"));
+                for (UUID pId : session.getPlayerUuids()) {
+                    Player p = Bukkit.getPlayer(pId);
+                    if (p != null) {
+                        for (String cmd : session.getArena().getCommandsOnStart()) {
+                            String parsed = plugin.getPlaceholderAPIHook().parse(p, cmd.replace("%player%", p.getName()));
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
+                        }
+                    }
+                }
+                if (session.getArena().isForceDaylightAndClearWeather() && session.getSessionWorld() != null) {
+                    session.getSessionWorld().setTime(6000L);
+                    session.getSessionWorld().setStorm(false);
+                    session.getSessionWorld().setThundering(false);
+                }
+                if (session.getArena().hasStages()) {
+                    initStageQueue(session);
+                    startCurrentStage(session);
+                } else {
+                    startWave(session);
+                }
             });
         }).exceptionally(ex -> {
             plugin.getComponentLogger().error(net.kyori.adventure.text.Component.text("Failed to setup session: " + ex.getMessage()));
@@ -441,6 +500,11 @@ public final class DungeonSessionManager {
             return;
         }
 
+        if (session.getArena().hasStages()) {
+            tickStages(session);
+            return;
+        }
+
         DungeonWave wave = session.getCurrentWave();
         if (wave == null) {
             session.setState(DungeonState.VICTORY);
@@ -497,6 +561,117 @@ public final class DungeonSessionManager {
         }
     }
 
+    private void initStageQueue(@NotNull DungeonSession session) {
+        List<DungeonStage> queue = new ArrayList<>(session.getArena().getStages());
+        if (session.getArena().isRandomizeStages() && queue.size() > 2) {
+            List<DungeonStage> middle = queue.subList(1, queue.size() - 1);
+            Collections.shuffle(middle);
+        }
+        session.getStageQueue().clear();
+        session.getStageQueue().addAll(queue);
+        session.setCurrentStageIndex(0);
+    }
+
+    private void startCurrentStage(@NotNull DungeonSession session) {
+        StageActionContext ctx = new StageActionContext(plugin, session);
+        while (session.getCurrentStageIndex() < session.getStageQueue().size()) {
+            DungeonStage stage = session.getStageQueue().get(session.getCurrentStageIndex());
+            if (stage.getChance() < 100.0 && ThreadLocalRandom.current().nextDouble(100.0) >= stage.getChance()) {
+                session.setCurrentStageIndex(session.getCurrentStageIndex() + 1);
+                continue;
+            }
+            session.getActiveStageActions().clear();
+            session.getActionTimers().clear();
+            session.setPendingJumpStage(null);
+            for (ActionDefinition def : stage.getActions()) {
+                Optional<StageActionProvider> providerOpt = plugin.getStageActionRegistry().getProvider(def.type());
+                if (providerOpt.isPresent()) {
+                    StageAction action = providerOpt.get().create(def.id(), def.config());
+                    session.getActiveStageActions().add(action);
+                    int timeLimit = def.config().getInt("time_limit", -1);
+                    int timePenalty = Math.max(0, def.config().getInt("time_penalty", 1));
+                    session.getActionTimers().put(action, new int[]{timeLimit, timePenalty, 0});
+                    action.start(ctx);
+                }
+            }
+            return;
+        }
+        session.setState(DungeonState.VICTORY);
+    }
+
+    private void tickStages(@NotNull DungeonSession session) {
+        List<StageAction> actions = session.getActiveStageActions();
+        if (actions.isEmpty()) {
+            advanceStage(session);
+            return;
+        }
+        StageActionContext ctx = new StageActionContext(plugin, session);
+        boolean allCompleted = true;
+        for (StageAction action : actions) {
+            action.tick(ctx);
+            int[] timer = session.getActionTimers().get(action);
+            if (timer != null && timer[0] > 0 && !action.isCompleted()) {
+                timer[2]++;
+                if (timer[2] >= timer[0]) {
+                    timer[2] = 0;
+                    int penalty = timer[1];
+                    if (penalty > 0) {
+                        for (UUID pId : session.getPlayerUuids()) {
+                            plugin.getLivesManager().reduceLives(pId, penalty);
+                            DungeonPlayer dp = session.getPlayers().get(pId);
+                            if (dp != null) {
+                                for (int k = 0; k < penalty; k++) {
+                                    dp.decrementLife();
+                                }
+                            }
+                        }
+                        if (session.getAlivePlayerCount() <= 0) {
+                            session.setState(DungeonState.DEFEAT);
+                            return;
+                        }
+                    }
+                    action.cleanup(ctx);
+                    session.setState(DungeonState.DEFEAT);
+                    return;
+                }
+            }
+            if (action.isFailed()) {
+                session.setState(DungeonState.DEFEAT);
+                return;
+            }
+            if (!action.isCompleted()) {
+                allCompleted = false;
+            }
+        }
+        if (allCompleted) {
+            for (StageAction action : actions) {
+                action.cleanup(ctx);
+            }
+            actions.clear();
+            advanceStage(session);
+        }
+    }
+
+    private void advanceStage(@NotNull DungeonSession session) {
+        if (session.getCurrentStageIndex() >= 0 && session.getCurrentStageIndex() < session.getStageQueue().size()) {
+            int completedStageNum = session.getStageQueue().get(session.getCurrentStageIndex()).getStageNumber();
+            Bukkit.getPluginManager().callEvent(new DungeonStageCompleteEvent(session, completedStageNum));
+        }
+        Integer jumpTarget = session.getPendingJumpStage();
+        if (jumpTarget != null) {
+            session.setPendingJumpStage(null);
+            for (int i = 0; i < session.getStageQueue().size(); i++) {
+                if (session.getStageQueue().get(i).getStageNumber() == jumpTarget) {
+                    session.setCurrentStageIndex(i);
+                    startCurrentStage(session);
+                    return;
+                }
+            }
+        }
+        session.setCurrentStageIndex(session.getCurrentStageIndex() + 1);
+        startCurrentStage(session);
+    }
+
     public void handleMobDeath(@NotNull Entity entity) {
         for (DungeonSession session : activeSessions.values()) {
             if (session.removeAliveMob(entity.getUniqueId())) {
@@ -514,19 +689,34 @@ public final class DungeonSessionManager {
         if (dp == null) return;
 
         dp.decrementLife();
+        if (session.getArena().getLivesDeductedPerDeath() > 0) {
+            plugin.getLivesManager().reduceLives(player.getUniqueId(), session.getArena().getLivesDeductedPerDeath());
+        }
 
         plugin.getMessageManager().sendMessage(player, "dungeon.player-lost-life",
                 Map.of("player", player.getName(), "lives", String.valueOf(dp.getCurrentLives())));
 
         if (dp.isEliminated()) {
-            Location exitLoc = session.getArena().getExitLocation();
-            if (exitLoc != null && exitLoc.getWorld() != null) {
-                player.teleport(exitLoc);
+            String outAction = session.getArena().getOutOfLivesAction();
+            if ("SPECTATE".equalsIgnoreCase(outAction)) {
+                player.setGameMode(GameMode.SPECTATOR);
+                DungeonInstanceEngine engine = getEngine(session.getArena().getInstanceMode());
+                player.teleport(engine.getStartLocation(session));
+            } else if ("FAIL".equalsIgnoreCase(outAction)) {
+                session.setState(DungeonState.DEFEAT);
+            } else {
+                Location exitLoc = session.getArena().getExitLocation();
+                if (exitLoc != null && exitLoc.getWorld() != null) {
+                    player.teleport(exitLoc);
+                }
+                player.hideBossBar(session.getBossBar());
             }
-            player.hideBossBar(session.getBossBar());
         } else {
-            DungeonInstanceEngine engine = getEngine(session.getArena().getInstanceMode());
-            Location respawn = engine.getStartLocation(session);
+            Location respawn = session.getCheckpointLocation();
+            if (respawn == null) {
+                DungeonInstanceEngine engine = getEngine(session.getArena().getInstanceMode());
+                respawn = engine.getStartLocation(session);
+            }
             player.teleport(respawn);
         }
 
@@ -535,15 +725,62 @@ public final class DungeonSessionManager {
         }
     }
 
+    private void tickVictoryDelay(@NotNull DungeonSession session) {
+        if (!session.isVictoryHandled()) {
+            session.setVictoryHandled(true);
+            DungeonEndEvent endEvent = new DungeonEndEvent(session, DungeonState.VICTORY);
+            Bukkit.getPluginManager().callEvent(endEvent);
+            distributeRewards(session);
+
+            int delay = session.getArena().getKickDelayAfterFinish();
+            if (delay <= 0) {
+                endSession(session, DungeonState.CLEANUP);
+                return;
+            }
+            session.setVictoryCountdownSeconds(delay);
+            return;
+        }
+
+        int rem = session.getVictoryCountdownSeconds();
+        if (rem <= 0) {
+            endSession(session, DungeonState.CLEANUP);
+            return;
+        }
+
+        String displayType = plugin.getConfigManager().getRawConfig()
+                .getString("gameplay.kick-countdown.display-type", "ACTIONBAR").toUpperCase();
+        Map<String, String> ph = Map.of("seconds", String.valueOf(rem));
+        for (UUID pId : session.getPlayerUuids()) {
+            Player p = Bukkit.getPlayer(pId);
+            if (p == null) continue;
+            switch (displayType) {
+                case "ACTIONBAR" -> p.sendActionBar(plugin.getLanguageManager().getMessage("dungeon.kick-countdown", p, ph));
+                case "TITLE" -> plugin.getMessageManager().sendTitle(p, "dungeon.kick-countdown", "dungeon.kick-countdown-sub", ph);
+                case "CHAT" -> plugin.getMessageManager().sendMessage(p, "dungeon.kick-countdown", ph);
+                default -> {
+                }
+            }
+        }
+        session.decrementVictoryCountdown();
+    }
+
     public void endSession(@NotNull DungeonSession session, @NotNull DungeonState state) {
         session.setState(state);
-        DungeonEndEvent endEvent = new DungeonEndEvent(session, state);
-        Bukkit.getPluginManager().callEvent(endEvent);
+        if (!session.isVictoryHandled()) {
+            DungeonEndEvent endEvent = new DungeonEndEvent(session, state);
+            Bukkit.getPluginManager().callEvent(endEvent);
+        }
 
-        if (state == DungeonState.VICTORY) {
+        if (state == DungeonState.VICTORY && !session.isVictoryHandled()) {
             distributeRewards(session);
         } else if (state == DungeonState.DEFEAT) {
             for (UUID pId : session.getPlayerUuids()) {
+                if (session.getArena().isCooldownOnLeave()) {
+                    plugin.getCooldownManager().applyCooldown(pId, session.getArena());
+                }
+                if (session.getArena().getLivesDeductedOnFail() > 0) {
+                    plugin.getLivesManager().reduceLives(pId, session.getArena().getLivesDeductedOnFail());
+                }
                 Player p = Bukkit.getPlayer(pId);
                 if (p != null) {
                     SoundUtil.playSound(p, plugin.getConfigManager().getSoundDefeat());
@@ -552,7 +789,14 @@ public final class DungeonSessionManager {
             }
         }
 
-        // Cleanup entities
+        // Cleanup stage actions & entities
+        if (!session.getActiveStageActions().isEmpty()) {
+            StageActionContext ctx = new StageActionContext(plugin, session);
+            for (StageAction action : session.getActiveStageActions()) {
+                action.cleanup(ctx);
+            }
+            session.getActiveStageActions().clear();
+        }
         for (UUID mobId : session.getAliveMobUuids()) {
             Entity ent = Bukkit.getEntity(mobId);
             if (ent != null) {
@@ -567,6 +811,9 @@ public final class DungeonSessionManager {
             Player p = Bukkit.getPlayer(pId);
             if (p != null) {
                 p.hideBossBar(session.getBossBar());
+                if (p.getGameMode() == GameMode.SPECTATOR) {
+                    p.setGameMode(GameMode.SURVIVAL);
+                }
                 if (plugin.getSnapshotManager().hasSnapshot(pId)) {
                     plugin.getSnapshotManager().restoreSnapshot(p);
                 }
@@ -606,13 +853,55 @@ public final class DungeonSessionManager {
         int seconds = clearTimeSeconds % 60;
         String formattedTime = String.format("%02d:%02d", minutes, seconds);
 
-        // Record victory in Leaderboard database
+        // Record victory in Leaderboard database & Discord webhook
         plugin.getTopManager().recordVictory(session, clearTimeSeconds, rank);
+        List<String> playerNames = new ArrayList<>();
+        for (UUID pId : session.getPlayerUuids()) {
+            Player online = Bukkit.getPlayer(pId);
+            if (online != null) {
+                playerNames.add(online.getName());
+            }
+        }
+        String rankPlain = TextUtil.toPlainText(TextUtil.parse(rank));
+        plugin.getDiscordWebhookService().sendVictoryNotification(
+                session.getArena().getId(), formattedTime, rankPlain, String.join(", ", playerNames));
 
-        // Apply arena cooldowns to all players in the session
+        // Apply arena cooldowns & record stats / commands to all players in the session
         for (UUID pId : session.getPlayerUuids()) {
             plugin.getCooldownManager().applyCooldown(pId, session.getArena());
+            if (session.getArena().getLivesDeductedOnClear() > 0) {
+                plugin.getLivesManager().reduceLives(pId, session.getArena().getLivesDeductedOnClear());
+            }
+            Player p = Bukkit.getPlayer(pId);
+            if (p != null) {
+                if (p.hasPermission("dungeon.top.ignore")) {
+                    for (String cmd : session.getArena().getCommandsOnFinish()) {
+                        String parsed = plugin.getPlaceholderAPIHook().parse(p, cmd.replace("%player%", p.getName()));
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
+                    }
+                    continue;
+                }
+                DungeonPlayer dp = session.getPlayers().get(pId);
+                int kills = dp != null ? dp.getKillCount() : 0;
+                plugin.getTopManager().recordPlayerClear(session.getArena().getId(), pId, p.getName(), kills)
+                        .thenAccept(isFirst -> Bukkit.getScheduler().runTask(plugin, () -> {
+                            for (String cmd : session.getArena().getCommandsOnFinish()) {
+                                String parsed = plugin.getPlaceholderAPIHook().parse(p, cmd.replace("%player%", p.getName()));
+                                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
+                            }
+                            if (isFirst) {
+                                for (String cmd : session.getArena().getCommandsOnFirstFinish()) {
+                                    String parsed = plugin.getPlaceholderAPIHook().parse(p, cmd.replace("%player%", p.getName()));
+                                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsed);
+                                }
+                            }
+                        }));
+            }
         }
+
+        boolean isParty = session.getPlayerUuids().size() > 1;
+        boolean leaderOnly = isParty && "LEADER_ONLY".equalsIgnoreCase(plugin.getConfigManager().getPartyRewardShareMode());
+        UUID partyLeaderUuid = isParty ? plugin.getPartyProvider().getPartyLeader(session.getPlayerUuids().iterator().next()) : null;
 
         ConfigurationSection rewardsSec = session.getArena().getRewardsSection();
         for (UUID pId : session.getPlayerUuids()) {
@@ -627,6 +916,12 @@ public final class DungeonSessionManager {
 
             plugin.getMessageManager().sendMessage(p, "dungeon.victory",
                     Map.of("arena", session.getArena().getDisplayName(), "rank", rank, "time", formattedTime));
+
+            if (rewardsSec != null && rewardsSec.contains("pool")) {
+                if (!leaderOnly || (partyLeaderUuid != null && partyLeaderUuid.equals(pId))) {
+                    plugin.getRewardRollManager().deliverPoolRewards(p, rewardsSec, isParty, clearTimeSeconds);
+                }
+            }
 
             DungeonRewardDistributeEvent event = new DungeonRewardDistributeEvent(session, p);
             Bukkit.getPluginManager().callEvent(event);

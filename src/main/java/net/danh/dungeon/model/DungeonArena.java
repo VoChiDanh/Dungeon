@@ -18,12 +18,28 @@ public final class DungeonArena {
     private Material icon;
     private DungeonInstanceMode instanceMode;
     private String schematicFile;
+    private String worldTemplate;
 
     private int minPlayers;
     private int maxPlayers;
     private int timeLimitSeconds;
     private int livesPerPlayer;
     private int cooldownSeconds;
+    private boolean publicArena;
+    private int requiredLivesToJoin;
+    private int livesDeductedPerDeath;
+    private int livesDeductedOnLeave;
+    private int livesDeductedOnFail;
+    private int livesDeductedOnClear;
+    private String deathAction;
+    private String outOfLivesAction;
+    private int kickDelayAfterFinish;
+    private boolean forceDaylightAndClearWeather;
+    private boolean randomizeStages;
+    private boolean cooldownOnLeave;
+    private List<String> commandsOnStart;
+    private List<String> commandsOnFinish;
+    private List<String> commandsOnFirstFinish;
 
     private Location lobbyLocation;
     private Location startLocation;
@@ -35,6 +51,8 @@ public final class DungeonArena {
     private DungeonRules rules;
     private final List<DungeonGate> gates;
     private final List<DungeonWave> waves;
+    private final List<DungeonStage> stages;
+    private final List<String> affixes;
 
     private ConfigurationSection requirementsSection;
     private ConfigurationSection rewardsSection;
@@ -49,16 +67,34 @@ public final class DungeonArena {
         this.icon = Material.IRON_SWORD;
         this.instanceMode = DungeonInstanceMode.WORLD_BASED;
         this.schematicFile = id + ".nbt";
+        this.worldTemplate = "";
 
         this.minPlayers = 1;
         this.maxPlayers = 4;
         this.timeLimitSeconds = 300;
         this.livesPerPlayer = 3;
         this.cooldownSeconds = 0;
+        this.publicArena = true;
+        this.requiredLivesToJoin = 0;
+        this.livesDeductedPerDeath = 1;
+        this.livesDeductedOnLeave = 0;
+        this.livesDeductedOnFail = 0;
+        this.livesDeductedOnClear = 0;
+        this.deathAction = "RESPAWN";
+        this.outOfLivesAction = "SPECTATE";
+        this.kickDelayAfterFinish = 10;
+        this.forceDaylightAndClearWeather = true;
+        this.randomizeStages = false;
+        this.cooldownOnLeave = false;
+        this.commandsOnStart = new ArrayList<>();
+        this.commandsOnFinish = new ArrayList<>();
+        this.commandsOnFirstFinish = new ArrayList<>();
 
         this.rules = DungeonRules.defaults();
         this.gates = new ArrayList<>();
         this.waves = new ArrayList<>();
+        this.stages = new ArrayList<>();
+        this.affixes = new ArrayList<>();
         this.requirementsSection = new YamlConfiguration().createSection("requirements");
         this.rewardsSection = new YamlConfiguration().createSection("rewards");
         this.enabled = false;
@@ -112,6 +148,15 @@ public final class DungeonArena {
 
     public void setSchematicFile(@NotNull String schematicFile) {
         this.schematicFile = schematicFile;
+    }
+
+    @NotNull
+    public String getWorldTemplate() {
+        return worldTemplate != null ? worldTemplate : "";
+    }
+
+    public void setWorldTemplate(@Nullable String worldTemplate) {
+        this.worldTemplate = worldTemplate != null ? worldTemplate : "";
     }
 
     public int getMinPlayers() {
@@ -253,6 +298,89 @@ public final class DungeonArena {
         this.enabled = enabled;
     }
 
+    @NotNull
+    public List<DungeonStage> getStages() {
+        return stages;
+    }
+
+    public boolean hasStages() {
+        return !stages.isEmpty();
+    }
+
+    @NotNull
+    public List<String> getAffixes() {
+        return affixes;
+    }
+
+    public boolean isPublicArena() {
+        return publicArena;
+    }
+
+    public void setPublicArena(boolean publicArena) {
+        this.publicArena = publicArena;
+    }
+
+    public int getRequiredLivesToJoin() {
+        return requiredLivesToJoin;
+    }
+
+    public int getLivesDeductedPerDeath() {
+        return livesDeductedPerDeath;
+    }
+
+    public int getLivesDeductedOnLeave() {
+        return livesDeductedOnLeave;
+    }
+
+    public int getLivesDeductedOnFail() {
+        return livesDeductedOnFail;
+    }
+
+    public int getLivesDeductedOnClear() {
+        return livesDeductedOnClear;
+    }
+
+    @NotNull
+    public String getDeathAction() {
+        return deathAction;
+    }
+
+    @NotNull
+    public String getOutOfLivesAction() {
+        return outOfLivesAction;
+    }
+
+    public int getKickDelayAfterFinish() {
+        return kickDelayAfterFinish;
+    }
+
+    public boolean isForceDaylightAndClearWeather() {
+        return forceDaylightAndClearWeather;
+    }
+
+    public boolean isRandomizeStages() {
+        return randomizeStages;
+    }
+
+    public boolean isCooldownOnLeave() {
+        return cooldownOnLeave;
+    }
+
+    @NotNull
+    public List<String> getCommandsOnStart() {
+        return commandsOnStart;
+    }
+
+    @NotNull
+    public List<String> getCommandsOnFinish() {
+        return commandsOnFinish;
+    }
+
+    @NotNull
+    public List<String> getCommandsOnFirstFinish() {
+        return commandsOnFirstFinish;
+    }
+
     public static DungeonArena fromConfiguration(@NotNull String id, @NotNull ConfigurationSection config) {
         DungeonArena arena = new DungeonArena(id);
         arena.displayName = config.getString("display-name", arena.displayName);
@@ -273,7 +401,9 @@ public final class DungeonArena {
         }
 
         arena.schematicFile = config.getString("schematic-file", id + ".nbt");
+        arena.worldTemplate = config.getString("world-template", "");
         arena.enabled = config.getBoolean("enabled", false);
+        arena.publicArena = config.getBoolean("public", true);
 
         ConfigurationSection settings = config.getConfigurationSection("settings");
         if (settings != null) {
@@ -282,6 +412,23 @@ public final class DungeonArena {
             arena.timeLimitSeconds = settings.getInt("time-limit-seconds", 300);
             arena.livesPerPlayer = settings.getInt("lives-per-player", 3);
             arena.cooldownSeconds = settings.getInt("cooldown-seconds", 0);
+            arena.requiredLivesToJoin = Math.max(0, settings.getInt("required-lives-to-join", 0));
+            arena.livesDeductedPerDeath = Math.max(0, settings.getInt("lives-deducted-per-death", 1));
+            arena.livesDeductedOnLeave = Math.max(0, settings.getInt("lives-deducted-on-leave", 0));
+            arena.livesDeductedOnFail = Math.max(0, settings.getInt("lives-deducted-on-fail", 0));
+            arena.livesDeductedOnClear = Math.max(0, settings.getInt("lives-deducted-on-clear", 0));
+            arena.deathAction = settings.getString("death-action", "RESPAWN").toUpperCase();
+            arena.outOfLivesAction = settings.getString("out-of-lives-action", "SPECTATE").toUpperCase();
+            arena.kickDelayAfterFinish = Math.max(0, settings.getInt("kick-delay-after-finish", 10));
+            arena.forceDaylightAndClearWeather = settings.getBoolean("force-daylight-and-clear-weather", true);
+            arena.randomizeStages = settings.getBoolean("randomize-stages", false);
+            arena.cooldownOnLeave = settings.getBoolean("cooldown-on-leave", false);
+            ConfigurationSection cmds = settings.getConfigurationSection("commands");
+            if (cmds != null) {
+                arena.commandsOnStart = new ArrayList<>(cmds.getStringList("on-start"));
+                arena.commandsOnFinish = new ArrayList<>(cmds.getStringList("on-finish"));
+                arena.commandsOnFirstFinish = new ArrayList<>(cmds.getStringList("on-first-finish"));
+            }
         }
 
         ConfigurationSection locs = config.getConfigurationSection("locations");
@@ -341,9 +488,26 @@ public final class DungeonArena {
             arena.waves.sort((w1, w2) -> Integer.compare(w1.getWaveNumber(), w2.getWaveNumber()));
         }
 
+        ConfigurationSection stagesSec = config.getConfigurationSection("stages");
+        if (stagesSec != null) {
+            for (String stageKey : stagesSec.getKeys(false)) {
+                int stageNum = 1;
+                try {
+                    stageNum = Integer.parseInt(stageKey);
+                } catch (Exception ignored) {
+                }
+                DungeonStage stage = DungeonStage.fromSection(stageNum, stagesSec.getConfigurationSection(stageKey));
+                if (stage != null) {
+                    arena.stages.add(stage);
+                }
+            }
+            arena.stages.sort((s1, s2) -> Integer.compare(s1.getStageNumber(), s2.getStageNumber()));
+        }
+
         arena.requirementsSection = config.getConfigurationSection("requirements");
         arena.rewardsSection = config.getConfigurationSection("rewards");
         arena.lootChestSection = config.getConfigurationSection("loot-chest");
+        arena.affixes.addAll(config.getStringList("affixes"));
 
         return arena;
     }
@@ -355,7 +519,11 @@ public final class DungeonArena {
         config.set("icon", icon.name());
         config.set("instance-mode", instanceMode.name());
         config.set("schematic-file", schematicFile);
+        if (worldTemplate != null && !worldTemplate.isEmpty()) {
+            config.set("world-template", worldTemplate);
+        }
         config.set("enabled", enabled);
+        config.set("public", publicArena);
 
         ConfigurationSection settings = config.createSection("settings");
         settings.set("min-players", minPlayers);
@@ -363,6 +531,23 @@ public final class DungeonArena {
         settings.set("time-limit-seconds", timeLimitSeconds);
         settings.set("lives-per-player", livesPerPlayer);
         settings.set("cooldown-seconds", cooldownSeconds);
+        settings.set("required-lives-to-join", requiredLivesToJoin);
+        settings.set("lives-deducted-per-death", livesDeductedPerDeath);
+        settings.set("lives-deducted-on-leave", livesDeductedOnLeave);
+        settings.set("lives-deducted-on-fail", livesDeductedOnFail);
+        settings.set("lives-deducted-on-clear", livesDeductedOnClear);
+        settings.set("death-action", deathAction);
+        settings.set("out-of-lives-action", outOfLivesAction);
+        settings.set("kick-delay-after-finish", kickDelayAfterFinish);
+        settings.set("force-daylight-and-clear-weather", forceDaylightAndClearWeather);
+        settings.set("randomize-stages", randomizeStages);
+        settings.set("cooldown-on-leave", cooldownOnLeave);
+        if (!commandsOnStart.isEmpty() || !commandsOnFinish.isEmpty() || !commandsOnFirstFinish.isEmpty()) {
+            ConfigurationSection cmds = settings.createSection("commands");
+            cmds.set("on-start", commandsOnStart);
+            cmds.set("on-finish", commandsOnFinish);
+            cmds.set("on-first-finish", commandsOnFirstFinish);
+        }
 
         ConfigurationSection locs = config.createSection("locations");
         if (lobbyLocation != null) LocationUtil.toSection(locs.createSection("lobby"), lobbyLocation);
@@ -409,6 +594,9 @@ public final class DungeonArena {
         }
         if (lootChestSection != null) {
             config.set("loot-chest", lootChestSection);
+        }
+        if (!affixes.isEmpty()) {
+            config.set("affixes", affixes);
         }
     }
 }

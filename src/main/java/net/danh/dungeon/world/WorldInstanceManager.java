@@ -1,8 +1,10 @@
 package net.danh.dungeon.world;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import net.danh.dungeon.Dungeon;
+import net.danh.dungeon.hook.multiverse.MultiverseInventoriesHook;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -18,6 +20,21 @@ public final class WorldInstanceManager {
 
     public WorldInstanceManager(@NotNull Dungeon plugin) {
         this.plugin = plugin;
+    }
+
+    public void cleanupLeftoverSessionWorlds() {
+        File container = WorldFolderResolver.getWorldContainerPath().toFile();
+        File[] dirs = container.listFiles(File::isDirectory);
+        if (dirs == null) {
+            return;
+        }
+        for (File dir : dirs) {
+            String name = dir.getName();
+            if (name.startsWith("dungeon_inst_")) {
+                MultiverseInventoriesHook.removeWorldFromGroups(plugin, name);
+                WorldFolderResolver.deleteWorldFolderAsync(dir.toPath());
+            }
+        }
     }
 
     @NotNull

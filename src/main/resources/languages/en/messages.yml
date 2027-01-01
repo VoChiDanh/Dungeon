@@ -12,6 +12,7 @@ general:
   cancelled: "<prefix><yellow>Input operation has been cancelled.</yellow>"
   cancel-hint: "<gray>(Type '<red>cancel</red>' in chat to abort)</gray>"
   unknown-player: "Unknown"
+  player-not-found: "<prefix><red>Player <yellow><player></yellow> not found!</red>"
   all: "ALL"
 
 commands:
@@ -25,12 +26,26 @@ commands:
     party-kick-usage: "<prefix><yellow>Usage: <white>/dungeon party kick <player></white></yellow>"
     party-chat-usage: "<prefix><yellow>Usage: <white>/dungeon party chat <message></white></yellow>"
     top-usage: "<prefix><yellow>Usage: <white>/dungeon top <arena></white></yellow>"
+    revive-usage: "<prefix><yellow>Usage: <white>/dungeon revive <player></white></yellow>"
   admin:
-    usage: "<prefix><yellow>Admin Commands: <white>/dungeonadmin <editor|create|delete|reload|studio|savestudio|resetcooldown></white></yellow>"
+    usage: "<prefix><yellow>Admin Commands: <white>/dungeonadmin <editor|create|delete|reload|studio|savestudio|spectate|getkey|top|lives|givelifeitem|cooldown|givecooldownitem|hologram|stage|import></white></yellow>"
     create-usage: "<prefix><yellow>Usage: <white>/dungeonadmin create <id> [WORLD_BASED|SCHEMATIC_BASED]</white></yellow>"
     delete-usage: "<prefix><yellow>Usage: <white>/dungeonadmin delete <id></white></yellow>"
     resetcooldown-usage: "<prefix><yellow>Usage: <white>/dungeonadmin resetcooldown <player> [arena]</white></yellow>"
     cooldown-reset: "<prefix><green>Reset cooldown for <yellow><player></yellow> on arena <yellow><arena></yellow>!</green>"
+    cooldown-check: "<prefix><gray>Cooldown for <yellow><player></yellow> on <aqua><arena></aqua>: <yellow><time></yellow></gray>"
+    cooldown-reduced: "<prefix><green>Reduced all cooldowns for <yellow><player></yellow> by <yellow><seconds>s</yellow>!</green>"
+    cooldown-item-given: "<prefix><green>Gave <yellow><amount>x</yellow> Cooldown Ticket to <yellow><player></yellow>!</green>"
+    key-given: "<prefix><green>Gave <yellow><amount>x</yellow> key <aqua><key></aqua>!</green>"
+    top-reset: "<prefix><green>Reset leaderboard for arena <yellow><arena></yellow>!</green>"
+    top-reset-player: "<prefix><green>Reset leaderboard stats for <yellow><player></yellow>!</green>"
+    lives-updated: "<prefix><green>Updated lives for <yellow><player></yellow>: <light_purple><lives>/<max></light_purple></green>"
+    life-item-given: "<prefix><green>Gave <yellow><amount>x</yellow> Soul Crystal to <yellow><player></yellow>!</green>"
+    hologram-created: "<prefix><green>Created leaderboard hologram: <yellow><id></yellow></green>"
+    hologram-moved: "<prefix><green>Moved hologram <yellow><id></yellow> to your location!</green>"
+    hologram-deleted: "<prefix><red>Deleted hologram <yellow><id></yellow>!</red>"
+    stage-inserted: "<prefix><green>Inserted stage #<yellow><stage></yellow> into arena <aqua><arena></aqua>!</green>"
+    import-success: "<prefix><green>Imported <yellow><count></yellow> dungeons from SinceDungeon!</green>"
 
 editor:
   arena-created: "<prefix><green>Successfully created Dungeon Arena: <white><id></white> (<mode>)!</green>"
@@ -43,6 +58,26 @@ editor:
   studio-hint: "<prefix><yellow>The Gold Block in the center is the Origin (0,0,0). All positions will be saved as relative offsets from it.</yellow>"
   schematic-saved: "<prefix><green>Successfully saved schematic structure to: <white><file></white>!</green>"
   schematic-save-failed: "<prefix><red>Failed to save schematic structure! Check console for details.</red>"
+  btn-stages: "<gold><bold>Stages & Actions</bold></gold>"
+  btn-yaml: "<light_purple><bold>Advanced YAML Editor</bold></light_purple>"
+  btn-public-yes: "<green>Public: YES</green>"
+  btn-public-no: "<red>Public: NO (Admin Only)</red>"
+  yaml-title: "<dark_purple><bold>YAML: <path></bold></dark_purple>"
+  yaml-add-path: "<green>+ Add YAML Path</green>"
+  stages-title: "<dark_purple><bold>Stages: <arena></bold></dark_purple>"
+  stage-add: "<green>+ Add Stage</green>"
+  stage-detail-title: "<dark_purple><bold>Stage #<stage> Actions</bold></dark_purple>"
+  action-add: "<green>+ Add Action</green>"
+  action-picker-title: "<dark_purple><bold>Select Action Type</bold></dark_purple>"
+  yaml-lore-value: "<gray>Value: <white><value></white>"
+  yaml-lore-edit: "<green>Left-Click: Edit | Right-Click: Toggle/Here</green>"
+  yaml-lore-delete: "<red>Shift+Right-Click: Delete</red>"
+  stage-name: "<gold>Stage #<stage></gold>"
+  stage-lore-actions: "<gray>Actions: <yellow><count></yellow>"
+  stage-lore-edit: "<green>Left-Click: Edit Actions</green>"
+  action-lore-type: "<gray>Type: <aqua><type></aqua>"
+  action-lore-edit: "<green>Left-Click: Edit Parameters</green>"
+  action-picker-lore: "<green>Click to add this action to Stage #<stage></green>"
 
   prompts:
     arena-display-name: "<prefix><yellow>Please enter the new Display Name for the Arena in chat:</yellow>"
@@ -66,6 +101,20 @@ editor:
     req-permission: "<prefix><yellow>Please enter the Required Permission Node:</yellow>"
     req-money: "<prefix><yellow>Please enter the Vault Money Entry Fee:</yellow>"
     gate-open-wave: "<prefix><yellow>Please enter the Wave Number on which this Gate opens:</yellow>"
+    yaml-add-path: "<prefix><yellow>Enter <white>path=value</white> in chat (e.g. <aqua>settings.cooldown-seconds=300</aqua>):</yellow>"
+    yaml-edit-value: "<prefix><yellow>Enter the new value in chat (or <aqua>here</aqua> for your position):</yellow>"
+
+gui:
+  prev-page: "<yellow>Previous Page</yellow>"
+  next-page: "<yellow>Next Page</yellow>"
+  back: "<red>Back</red>"
+
+top:
+  category-fastest: "<gold>Fastest Time</gold>"
+  category-partyfastest: "<yellow>Party Fastest</yellow>"
+  category-kills: "<red>Most Kills</red>"
+  category-clears: "<aqua>Most Clears</aqua>"
+  stat-entry: "<yellow>#<rank></yellow> <white><player></white> <gray>-</gray> <aqua><value></aqua>"
 
 dungeon:
   not-found: "<prefix><red>Dungeon not found!</red>"
@@ -122,3 +171,29 @@ dungeon:
   party-member-already-in-game: "<prefix><red>Party member <yellow><player></yellow> is already in a game!</red>"
   party-member-missing-requirements: "<prefix><red>Party member <yellow><player></yellow> does not meet the entry requirements!</red>"
   party-member-on-cooldown: "<prefix><red>Party member <yellow><player></yellow> is on cooldown for this arena (<time>s remaining)!</red>"
+  party-member-too-far: "<prefix><red>Party member <yellow><player></yellow> is too far away!</red>"
+  rule-command-blocked: "<prefix><red>You cannot use this command inside a dungeon!</red>"
+  action-need-key: "<prefix><red>You need key <yellow><key></yellow> to open this!</red>"
+  kick-countdown: "<yellow>Teleporting out in <gold><seconds>s</gold>...</yellow>"
+  kick-countdown-sub: "<gray>Congratulations!</gray>"
+
+placeholder:
+  cooldown-ready: "Ready"
+  top-empty: "---"
+
+requirement:
+  placeholder-missing: "<prefix><red>You do not meet the condition: <yellow><check></yellow></red>"
+
+lives:
+  status: "<prefix><gray>Your Lives: <light_purple><lives>/<max></light_purple> (Next regen: <yellow><regen></yellow>)</gray>"
+  not-enough: "<prefix><red>You do not have enough lives to enter this dungeon!</red>"
+  already-full: "<prefix><yellow>Your lives are already full!</yellow>"
+  crystal-used: "<prefix><green>Used a Soul Crystal! Lives: <light_purple><lives>/<max></light_purple></green>"
+  revive-not-spectating: "<prefix><red><player> is not currently spectating!</red>"
+  revive-no-crystal: "<prefix><red>You need a Soul Crystal in your inventory to revive a teammate!</red>"
+  revive-success: "<prefix><green>You revived <yellow><player></yellow>!</green>"
+  revived-by: "<prefix><green>You were revived by <yellow><player></yellow>!</green>"
+
+cooldown:
+  reset-ticket-used: "<prefix><green>All your dungeon cooldowns have been reset!</green>"
+  reduce-ticket-used: "<prefix><green>All your dungeon cooldowns were reduced by <yellow><seconds>s</yellow>!</green>"
