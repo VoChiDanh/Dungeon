@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.danh.dungeon.api.action.StageAction;
 import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.api.action.StageActionProvider;
@@ -42,7 +43,8 @@ public final class BossBattleAction implements StageActionProvider {
 
     private static final class Instance implements StageAction {
         private final ConfigurationSection config;
-        private UUID bossUuid;
+        private volatile UUID bossUuid;
+        private final AtomicBoolean spawnPending = new AtomicBoolean(false);
         private double maxHealth;
         private BossBar bossBar;
         private Map<Location, BlockData> sealedBlocks = new HashMap<>();
@@ -69,6 +71,29 @@ public final class BossBattleAction implements StageActionProvider {
 
             String mobType = config.getString("mob", "ZOMBIE");
             String customName = config.getString("custom_name", "<red><bold>Boss</bold></red>");
+            BossBar.Color color = parseColor(config.getString("bar_color", "RED"));
+            BossBar.Overlay overlay = parseOverlay(config.getString("bar_style", "SOLID"));
+            this.bossBar = BossBar.bossBar(TextUtil.parse(customName), 1.0f, color, overlay);
+
+            if (mobType.toUpperCase().startsWith("MYTHIC:")) {
+                String[] parts = mobType.split(":");
+                String mythicId = parts.length >= 2 ? parts[1].trim() : "";
+                int level = parts.length >= 3 ? ActionHelper.parseAmount(parts[2]) : 1;
+                spawnPending.set(true);
+                ActionHelper.spawnMythicMob(context, loc, mythicId, level).whenComplete((opt, ex) -> {
+                    Bukkit.getScheduler().runTask(context.getPlugin(), () -> {
+                        if (opt != null && opt.isPresent() && opt.get() instanceof LivingEntity boss) {
+                            initBossEntity(context, boss);
+                        } else {
+                            ActionHelper.restoreBlocks(sealedBlocks);
+                            completed = true;
+                        }
+                        spawnPending.set(false);
+                    });
+                });
+                return;
+            }
+
             Entity ent = ActionHelper.spawnVanillaMob(context, loc, mobType, customName, false,
                     config.getStringList("attributes"), config.getStringList("equipment"));
             if (!(ent instanceof LivingEntity boss)) {
@@ -76,7 +101,10 @@ public final class BossBattleAction implements StageActionProvider {
                 completed = true;
                 return;
             }
+            initBossEntity(context, boss);
+        }
 
+        private void initBossEntity(@NotNull StageActionContext context, @NotNull LivingEntity boss) {
             int players = Math.max(1, context.getOnlineAlivePlayers().size());
             double baseHp = config.getDouble("base_health", 200.0);
             double scalePerPlayer = config.getDouble("scale_health_per_player", 50.0);
@@ -92,9 +120,6 @@ public final class BossBattleAction implements StageActionProvider {
             }
             this.bossUuid = boss.getUniqueId();
 
-            BossBar.Color color = parseColor(config.getString("bar_color", "RED"));
-            BossBar.Overlay overlay = parseOverlay(config.getString("bar_style", "SOLID"));
-            this.bossBar = BossBar.bossBar(TextUtil.parse(customName), 1.0f, color, overlay);
             for (Player p : context.getAllOnlinePlayers()) {
                 p.showBossBar(bossBar);
             }
@@ -102,7 +127,7 @@ public final class BossBattleAction implements StageActionProvider {
 
         @Override
         public void tick(@NotNull StageActionContext context) {
-            if (completed) {
+            if (completed || spawnPending.get()) {
                 return;
             }
             Entity ent = bossUuid != null ? Bukkit.getEntity(bossUuid) : null;

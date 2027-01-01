@@ -138,6 +138,10 @@ public final class CooldownManager {
         }
     }
 
+    public void unloadPlayer(@NotNull UUID playerUuid) {
+        playerCooldowns.remove(playerUuid);
+    }
+
     public void resetAllCooldowns(@NotNull UUID playerUuid) {
         Map<String, Long> map = playerCooldowns.remove(playerUuid);
         if (map != null) {

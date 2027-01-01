@@ -7,6 +7,7 @@ import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.api.action.StageActionProvider;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Powerable;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -87,6 +88,15 @@ public final class LeverPuzzleAction implements StageActionProvider {
                 }
             } else {
                 currentIndex = 0;
+                for (Location l : leverOrder) {
+                    if (l.getWorld() != null) {
+                        Block leverBlock = l.getBlock();
+                        if (leverBlock.getBlockData() instanceof Powerable powerable && powerable.isPowered()) {
+                            powerable.setPowered(false);
+                            leverBlock.setBlockData(powerable);
+                        }
+                    }
+                }
                 ActionHelper.playSoundAll(context, "block.note_block.bass");
                 int penalty = Math.max(0, config.getInt("fail_time_penalty", 5));
                 for (int i = 0; i < penalty; i++) {

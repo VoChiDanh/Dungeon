@@ -32,6 +32,12 @@ public final class MythicMobProvider implements MobProvider {
     @Override
     @NotNull
     public CompletableFuture<Optional<Entity>> spawnMob(@NotNull Location location, @NotNull DungeonMobSpec spec) {
+        return spawnMob(location, spec, 1.0);
+    }
+
+    @Override
+    @NotNull
+    public CompletableFuture<Optional<Entity>> spawnMob(@NotNull Location location, @NotNull DungeonMobSpec spec, double level) {
         CompletableFuture<Optional<Entity>> future = new CompletableFuture<>();
 
         Bukkit.getScheduler().runTask(plugin, () -> {
@@ -43,7 +49,7 @@ public final class MythicMobProvider implements MobProvider {
                 }
                 Optional<MythicMob> mob = MythicBukkit.inst().getMobManager().getMythicMob(mobId);
                 if (mob.isPresent()) {
-                    ActiveMob activeMob = mob.get().spawn(BukkitAdapter.adapt(location), 1.0);
+                    ActiveMob activeMob = mob.get().spawn(BukkitAdapter.adapt(location), Math.max(1.0, level));
                     if (activeMob != null && activeMob.getEntity() != null) {
                         Entity entity = BukkitAdapter.adapt(activeMob.getEntity());
                         future.complete(Optional.ofNullable(entity));

@@ -586,6 +586,22 @@ public final class DungeonArena {
             }
         }
 
+        if (!stages.isEmpty()) {
+            ConfigurationSection stagesSec = config.createSection("stages");
+            for (DungeonStage stage : stages) {
+                ConfigurationSection stSec = stagesSec.createSection(String.valueOf(stage.getStageNumber()));
+                stSec.set("chance", stage.getChance());
+                ConfigurationSection actionsSec = stSec.createSection("actions");
+                for (ActionDefinition def : stage.getActions()) {
+                    ConfigurationSection actSec = actionsSec.createSection(def.id());
+                    for (String k : def.config().getKeys(false)) {
+                        actSec.set(k, def.config().get(k));
+                    }
+                    actSec.set("type", def.type());
+                }
+            }
+        }
+
         if (requirementsSection != null) {
             config.set("requirements", requirementsSection);
         }

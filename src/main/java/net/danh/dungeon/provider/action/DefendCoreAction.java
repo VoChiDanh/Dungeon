@@ -58,6 +58,7 @@ public final class DefendCoreAction implements StageActionProvider {
                     false, List.of(), List.of());
             if (ent instanceof LivingEntity core) {
                 context.getSession().removeAliveMob(core.getUniqueId());
+                ActionHelper.markProtectedNpc(context.getPlugin(), core);
                 core.setAI(false);
                 double hp = config.getDouble("core_health", 500.0);
                 Attribute attr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("max_health"));

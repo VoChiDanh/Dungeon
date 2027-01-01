@@ -25,5 +25,12 @@ class DungeonStageTest {
         assertEquals("REACH_LOCATION", arena.getStages().get(0).getActions().get(0).type());
         assertEquals(50.0, arena.getStages().get(1).getChance());
         assertFalse(arena.getWaves().size() > 0);
+
+        YamlConfiguration saved = new YamlConfiguration();
+        arena.saveToConfiguration(saved);
+        DungeonArena reloaded = DungeonArena.fromConfiguration("test_stage", saved);
+        assertTrue(reloaded.hasStages());
+        assertEquals(2, reloaded.getStages().size());
+        assertEquals("REACH_LOCATION", reloaded.getStages().get(0).getActions().get(0).type());
     }
 }

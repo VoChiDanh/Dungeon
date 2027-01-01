@@ -16,6 +16,11 @@ public interface MobProvider {
     @NotNull
     CompletableFuture<Optional<Entity>> spawnMob(@NotNull Location location, @NotNull DungeonMobSpec spec);
 
+    @NotNull
+    default CompletableFuture<Optional<Entity>> spawnMob(@NotNull Location location, @NotNull DungeonMobSpec spec, double level) {
+        return spawnMob(location, spec);
+    }
+
     boolean isProviderMob(@NotNull Entity entity);
 
     @Nullable

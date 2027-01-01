@@ -35,6 +35,8 @@ public final class PlayerConnectionListener implements Listener {
         plugin.getSessionManager().leaveSession(player);
         plugin.getPartyManager().handlePlayerQuit(player);
         plugin.getEditorManager().removeEditingArena(player.getUniqueId());
+        plugin.getEditorManager().clearPendingInput(player.getUniqueId());
         plugin.getLivesManager().unloadPlayer(player.getUniqueId());
+        plugin.getCooldownManager().unloadPlayer(player.getUniqueId());
     }
 }

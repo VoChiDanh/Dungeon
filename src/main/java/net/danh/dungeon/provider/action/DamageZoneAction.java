@@ -62,10 +62,13 @@ public final class DamageZoneAction implements StageActionProvider {
             } catch (IllegalArgumentException ignored) {
             }
 
-            for (Player player : context.getOnlineAlivePlayers()) {
-                if (player.getWorld().equals(center.getWorld())
-                        && player.getLocation().distanceSquared(center) <= radiusSq) {
-                    player.damage(damage);
+            int intervalSec = Math.max(1, config.getInt("interval", 20) / 20);
+            if (elapsedSeconds % intervalSec == 0) {
+                for (Player player : context.getOnlineAlivePlayers()) {
+                    if (player.getWorld().equals(center.getWorld())
+                            && player.getLocation().distanceSquared(center) <= radiusSq) {
+                        player.damage(damage);
+                    }
                 }
             }
 

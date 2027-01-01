@@ -3,7 +3,9 @@ package net.danh.dungeon.provider.action;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.danh.dungeon.api.action.StageAction;
 import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.api.action.StageActionProvider;
@@ -31,7 +33,8 @@ public final class RandomWaveAction implements StageActionProvider {
 
     private static final class Instance implements StageAction {
         private final ConfigurationSection config;
-        private final List<UUID> spawnedMobs = new ArrayList<>();
+        private final List<UUID> spawnedMobs = new CopyOnWriteArrayList<>();
+        private final AtomicInteger pendingSpawns = new AtomicInteger(0);
         private boolean completed;
 
         private Instance(@NotNull ConfigurationSection config) {
@@ -73,7 +76,13 @@ public final class RandomWaveAction implements StageActionProvider {
                     continue;
                 }
                 if ("MYTHIC".equals(chosen.kind())) {
-                    ActionHelper.spawnMythicMob(context, loc, chosen.id(), chosen.level());
+                    pendingSpawns.incrementAndGet();
+                    ActionHelper.spawnMythicMob(context, loc, chosen.id(), chosen.level()).whenComplete((opt, ex) -> {
+                        if (opt != null && opt.isPresent()) {
+                            spawnedMobs.add(opt.get().getUniqueId());
+                        }
+                        pendingSpawns.decrementAndGet();
+                    });
                 } else {
                     Entity ent = ActionHelper.spawnVanillaMob(context, loc, chosen.id(), null, false, List.of(), List.of());
                     if (ent != null) {
@@ -97,8 +106,7 @@ public final class RandomWaveAction implements StageActionProvider {
 
         @Override
         public void tick(@NotNull StageActionContext context) {
-            if (!completed && ActionHelper.allTrackedMobsDead(spawnedMobs, context)
-                    && context.getSession().getAliveMobCount() == 0) {
+            if (!completed && pendingSpawns.get() <= 0 && ActionHelper.allTrackedMobsDead(spawnedMobs, context)) {
                 completed = true;
             }
         }

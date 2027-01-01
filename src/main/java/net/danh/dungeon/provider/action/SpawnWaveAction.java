@@ -3,12 +3,14 @@ package net.danh.dungeon.provider.action;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import net.danh.dungeon.api.action.StageAction;
 import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.api.action.StageActionProvider;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public final class SpawnWaveAction implements StageActionProvider {
@@ -62,6 +64,33 @@ public final class SpawnWaveAction implements StageActionProvider {
             }
             if (spawnedMobs.isEmpty()) {
                 completed = true;
+            }
+        }
+
+        @Override
+        public void onMobDeath(@NotNull StageActionContext context, @NotNull Entity entity) {
+            if (!spawnedMobs.contains(entity.getUniqueId())) {
+                return;
+            }
+            Location loc = entity.getLocation();
+            if (loc.getWorld() == null) {
+                return;
+            }
+            for (String dropEntry : config.getStringList("custom_drops")) {
+                String[] parts = dropEntry.split(":");
+                if (parts.length >= 3) {
+                    try {
+                        double chance = Double.parseDouble(parts[2].trim());
+                        if (ThreadLocalRandom.current().nextDouble(100.0) > chance) {
+                            continue;
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                ItemStack item = ActionHelper.parseItemData(context.getPlugin(), dropEntry);
+                if (item != null) {
+                    loc.getWorld().dropItemNaturally(loc, item);
+                }
             }
         }
 

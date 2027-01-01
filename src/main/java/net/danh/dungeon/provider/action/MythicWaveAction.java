@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.danh.dungeon.api.action.StageAction;
 import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.api.action.StageActionProvider;
@@ -30,7 +32,8 @@ public final class MythicWaveAction implements StageActionProvider {
 
     private static final class Instance implements StageAction {
         private final ConfigurationSection config;
-        private final List<UUID> spawnedMobs = new ArrayList<>();
+        private final List<UUID> spawnedMobs = new CopyOnWriteArrayList<>();
+        private final AtomicInteger pendingSpawns = new AtomicInteger(0);
         private Map<Location, BlockData> sealedBlocks = new HashMap<>();
         private boolean completed;
 
@@ -58,7 +61,13 @@ public final class MythicWaveAction implements StageActionProvider {
             for (int i = 0; i < total; i++) {
                 Location loc = context.resolveLocation(rawLocs.get(i % rawLocs.size()));
                 if (loc != null) {
-                    ActionHelper.spawnMythicMob(context, loc, mythicId, level);
+                    pendingSpawns.incrementAndGet();
+                    ActionHelper.spawnMythicMob(context, loc, mythicId, level).whenComplete((opt, ex) -> {
+                        if (opt != null && opt.isPresent()) {
+                            spawnedMobs.add(opt.get().getUniqueId());
+                        }
+                        pendingSpawns.decrementAndGet();
+                    });
                 }
             }
             if (context.getPlugin().getMobProviderRegistry().getProvider("MYTHICMOBS").isEmpty()
@@ -70,7 +79,7 @@ public final class MythicWaveAction implements StageActionProvider {
 
         @Override
         public void tick(@NotNull StageActionContext context) {
-            if (!completed && context.getSession().getAliveMobCount() == 0) {
+            if (!completed && pendingSpawns.get() <= 0 && ActionHelper.allTrackedMobsDead(spawnedMobs, context)) {
                 ActionHelper.restoreBlocks(sealedBlocks);
                 completed = true;
             }

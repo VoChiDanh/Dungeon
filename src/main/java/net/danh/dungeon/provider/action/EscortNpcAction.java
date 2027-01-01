@@ -62,6 +62,7 @@ public final class EscortNpcAction implements StageActionProvider {
                     config.getStringList("vip_equipment"));
             if (ent instanceof Mob vip) {
                 context.getSession().removeAliveMob(vip.getUniqueId());
+                ActionHelper.markProtectedNpc(context.getPlugin(), vip);
                 double maxHp = config.getDouble("max_health", 100.0);
                 Attribute attr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("max_health"));
                 if (attr != null) {

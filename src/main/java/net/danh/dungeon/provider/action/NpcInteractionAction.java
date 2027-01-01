@@ -58,6 +58,7 @@ public final class NpcInteractionAction implements StageActionProvider {
                     config.getStringList("npc_equipment"));
             if (ent instanceof Mob npc) {
                 context.getSession().removeAliveMob(npc.getUniqueId());
+                ActionHelper.markProtectedNpc(context.getPlugin(), npc);
                 npc.setAI(false);
                 this.npcUuid = npc.getUniqueId();
             } else {

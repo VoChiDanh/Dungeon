@@ -6,9 +6,11 @@ import net.danh.dungeon.Dungeon;
 import net.danh.dungeon.api.action.StageAction;
 import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.model.DungeonSession;
+import net.danh.dungeon.provider.action.ActionHelper;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -134,6 +136,13 @@ public final class DungeonGameListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityDamage(@NotNull EntityDamageByEntityEvent event) {
+        if (ActionHelper.isProtectedNpc(plugin, event.getEntity())) {
+            if (event.getDamager() instanceof Player
+                    || (event.getDamager() instanceof Projectile proj && proj.getShooter() instanceof Player)) {
+                event.setCancelled(true);
+                return;
+            }
+        }
         if (event.getDamager() instanceof Player damager && event.getEntity() instanceof Player victim) {
             DungeonSession session = plugin.getSessionManager().getSessionByPlayer(damager.getUniqueId()).orElse(null);
             if (session != null && session.hasPlayer(victim.getUniqueId())) {

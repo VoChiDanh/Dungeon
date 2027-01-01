@@ -16,6 +16,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -96,19 +97,19 @@ public final class LootChestAction implements StageActionProvider {
                 }
             }
 
-            ChestHolder holder = new ChestHolder(context, config);
-            player.openInventory(holder.getInventory());
-            ActionHelper.playSoundAll(context, "block.chest.open");
-
-            if (perPlayer) {
-                lootedPlayers.add(player.getUniqueId());
-                if (lootedPlayers.size() >= context.getOnlineAlivePlayers().size()) {
+            ChestHolder holder = new ChestHolder(context, config, () -> {
+                if (perPlayer) {
+                    lootedPlayers.add(player.getUniqueId());
+                    if (lootedPlayers.size() >= context.getOnlineAlivePlayers().size()) {
+                        completed = true;
+                    }
+                } else {
+                    sharedLooted = true;
                     completed = true;
                 }
-            } else {
-                sharedLooted = true;
-                completed = true;
-            }
+            });
+            player.openInventory(holder.getInventory());
+            ActionHelper.playSoundAll(context, "block.chest.open");
         }
 
         @Override
@@ -119,8 +120,11 @@ public final class LootChestAction implements StageActionProvider {
 
     private static final class ChestHolder implements CustomGUI {
         private final Inventory inventory;
+        private final Runnable onCloseCallback;
 
-        private ChestHolder(@NotNull StageActionContext context, @NotNull ConfigurationSection config) {
+        private ChestHolder(@NotNull StageActionContext context, @NotNull ConfigurationSection config,
+                            @NotNull Runnable onCloseCallback) {
+            this.onCloseCallback = onCloseCallback;
             String title = config.getString("title", "<gold>Treasure Chest</gold>");
             this.inventory = Bukkit.createInventory(this, 27, TextUtil.parse(title));
             ConfigurationSection items = config.getConfigurationSection("items");
@@ -155,6 +159,11 @@ public final class LootChestAction implements StageActionProvider {
             if (event.getClickedInventory() == inventory) {
                 event.setCancelled(false);
             }
+        }
+
+        @Override
+        public void handleClose(@NotNull InventoryCloseEvent event) {
+            onCloseCallback.run();
         }
     }
 }

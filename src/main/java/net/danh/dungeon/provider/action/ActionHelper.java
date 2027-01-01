@@ -4,7 +4,9 @@ import io.lumine.mythic.bukkit.MythicBukkit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import net.danh.dungeon.Dungeon;
 import net.danh.dungeon.api.action.StageActionContext;
@@ -28,6 +30,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -119,7 +122,8 @@ public final class ActionHelper {
         return entity;
     }
 
-    public static void spawnMythicMob(
+    @NotNull
+    public static CompletableFuture<Optional<Entity>> spawnMythicMob(
             @NotNull StageActionContext context,
             @NotNull Location loc,
             @NotNull String mythicId,
@@ -128,12 +132,24 @@ public final class ActionHelper {
         var providerOpt = context.getPlugin().getMobProviderRegistry().getProvider("MYTHICMOBS")
                 .or(() -> context.getPlugin().getMobProviderRegistry().getProvider("MYTHIC"));
         if (providerOpt.isEmpty()) {
-            return;
+            return CompletableFuture.completedFuture(Optional.empty());
         }
         DungeonMobSpec spec = new DungeonMobSpec("MYTHICMOBS", null, null, mythicId,
                 0.0, 0.0, 0.0, 1, null, null, null, null, null, null);
-        providerOpt.get().spawnMob(loc, spec).thenAccept(opt ->
-                opt.ifPresent(e -> context.getSession().addAliveMob(e.getUniqueId())));
+        return providerOpt.get().spawnMob(loc, spec, level).thenApply(opt -> {
+            opt.ifPresent(e -> context.getSession().addAliveMob(e.getUniqueId()));
+            return opt;
+        });
+    }
+
+    public static void markProtectedNpc(@NotNull Dungeon plugin, @NotNull Entity entity) {
+        NamespacedKey key = new NamespacedKey(plugin, "dungeon_protected_npc");
+        entity.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+    }
+
+    public static boolean isProtectedNpc(@NotNull Dungeon plugin, @NotNull Entity entity) {
+        NamespacedKey key = new NamespacedKey(plugin, "dungeon_protected_npc");
+        return entity.getPersistentDataContainer().has(key, PersistentDataType.BYTE);
     }
 
     public static void applyAttributes(@NotNull LivingEntity living, @NotNull List<String> attributes) {

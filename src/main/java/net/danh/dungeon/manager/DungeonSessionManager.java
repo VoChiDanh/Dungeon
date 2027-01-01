@@ -145,21 +145,20 @@ public final class DungeonSessionManager {
             return false;
         }
 
-        Optional<DungeonParty> partyOpt = plugin.getPartyManager().getPartyByPlayer(player.getUniqueId());
-        if (partyOpt.isPresent()) {
-            DungeonParty party = partyOpt.get();
-            if (!party.isLeader(player.getUniqueId())) {
+        if (plugin.getPartyProvider().isInParty(player.getUniqueId())) {
+            if (!plugin.getPartyProvider().isPartyLeader(player.getUniqueId())) {
                 plugin.getMessageManager().sendMessage(player, "dungeon.party-only-leader-can-join");
                 return false;
             }
 
-            if (party.getSize() > arena.getMaxPlayers()) {
+            List<UUID> memberUuids = plugin.getPartyProvider().getPartyMembers(player.getUniqueId());
+            if (memberUuids.size() > arena.getMaxPlayers()) {
                 plugin.getMessageManager().sendMessage(player, "dungeon.party-too-large");
                 return false;
             }
 
             List<Player> members = new ArrayList<>();
-            for (UUID mUuid : party.getMemberUuids()) {
+            for (UUID mUuid : memberUuids) {
                 Player member = Bukkit.getPlayer(mUuid);
                 if (member == null) {
                     plugin.getMessageManager().sendMessage(player, "dungeon.party-member-offline");
@@ -203,6 +202,11 @@ public final class DungeonSessionManager {
             Location lobby = engine.getLobbyLocation(session);
 
             for (Player member : members) {
+                DungeonPlayerJoinEvent joinEvent = new DungeonPlayerJoinEvent(session, member);
+                Bukkit.getPluginManager().callEvent(joinEvent);
+                if (joinEvent.isCancelled()) {
+                    continue;
+                }
                 plugin.getRequirementRegistry().consumeRequirements(member, arena.getRequirementsSection());
                 session.addPlayer(member.getUniqueId());
                 playerToSession.put(member.getUniqueId(), session.getSessionId());
@@ -627,13 +631,15 @@ public final class DungeonSessionManager {
                             }
                         }
                         if (session.getAlivePlayerCount() <= 0) {
+                            action.cleanup(ctx);
                             session.setState(DungeonState.DEFEAT);
                             return;
                         }
+                    } else {
+                        action.cleanup(ctx);
+                        session.setState(DungeonState.DEFEAT);
+                        return;
                     }
-                    action.cleanup(ctx);
-                    session.setState(DungeonState.DEFEAT);
-                    return;
                 }
             }
             if (action.isFailed()) {
@@ -675,6 +681,12 @@ public final class DungeonSessionManager {
 
     public void handleMobDeath(@NotNull Entity entity) {
         for (DungeonSession session : activeSessions.values()) {
+            if (session.getArena().hasStages() && !session.getActiveStageActions().isEmpty()) {
+                StageActionContext ctx = new StageActionContext(plugin, session);
+                for (StageAction action : session.getActiveStageActions()) {
+                    action.onMobDeath(ctx, entity);
+                }
+            }
             if (session.removeAliveMob(entity.getUniqueId())) {
                 if (entity instanceof LivingEntity living && living.getKiller() != null) {
                     DungeonPlayer dp = session.getPlayers().get(living.getKiller().getUniqueId());
