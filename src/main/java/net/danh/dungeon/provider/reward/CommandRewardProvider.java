@@ -1,6 +1,7 @@
 package net.danh.dungeon.provider.reward;
 
 import java.util.List;
+import net.danh.dungeon.Dungeon;
 import net.danh.dungeon.api.reward.RewardProvider;
 import net.danh.dungeon.util.ItemBuilder;
 import org.bukkit.Bukkit;
@@ -12,10 +13,17 @@ import org.jetbrains.annotations.NotNull;
 
 public final class CommandRewardProvider implements RewardProvider {
 
+    private Dungeon plugin;
+
     @Override
     @NotNull
     public String getId() {
         return "COMMAND";
+    }
+
+    @Override
+    public void onRegister(@NotNull Dungeon plugin) {
+        this.plugin = plugin;
     }
 
     @Override
@@ -32,6 +40,9 @@ public final class CommandRewardProvider implements RewardProvider {
 
     private void executeCommand(@NotNull Player player, @NotNull String cmd) {
         String formatted = cmd.replace("%player%", player.getName());
+        if (plugin != null) {
+            formatted = plugin.getPlaceholderAPIHook().parse(player, formatted);
+        }
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), formatted);
     }
 

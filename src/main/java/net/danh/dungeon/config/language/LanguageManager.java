@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class LanguageManager {
 
-    private static final List<String> DEFAULT_LANGS = List.of("en", "vi");
+    private static final List<String> DEFAULT_LANGS = List.of("en", "vi", "zh");
     private static final List<String> GUI_NAMES = List.of(
             "player_dungeon_list",
             "top_leaderboard",
@@ -72,7 +72,7 @@ public final class LanguageManager {
             for (String gui : GUI_NAMES) {
                 String guiResource = "languages/" + lang + "/guis/" + gui + ".yml";
                 File guiFile = new File(plugin.getDataFolder(), guiResource);
-                if (!guiFile.exists()) {
+                if (!guiFile.exists() && plugin.getResource(guiResource) != null) {
                     if (guiFile.getParentFile() != null) {
                         guiFile.getParentFile().mkdirs();
                     }

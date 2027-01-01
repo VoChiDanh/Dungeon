@@ -94,28 +94,73 @@ public final class CooldownManager {
     }
 
     public long getRemainingCooldownSeconds(@NotNull UUID playerUuid, @NotNull DungeonArena arena) {
+        return getRemainingCooldownSeconds(playerUuid, arena.getId());
+    }
+
+    public long getRemainingCooldownSeconds(@NotNull UUID playerUuid, @NotNull String arenaId) {
         Map<String, Long> arenaMap = playerCooldowns.get(playerUuid);
         if (arenaMap == null) return 0;
-        Long expireAt = arenaMap.get(arena.getId().toLowerCase());
+        Long expireAt = arenaMap.get(arenaId.toLowerCase());
         if (expireAt == null) return 0;
         long diff = expireAt - System.currentTimeMillis();
         return Math.max(0, diff / 1000L);
     }
 
     public void applyCooldown(@NotNull UUID playerUuid, @NotNull DungeonArena arena) {
-        if (arena.getCooldownSeconds() <= 0) return;
-        long expireAt = System.currentTimeMillis() + (arena.getCooldownSeconds() * 1000L);
+        applyCooldownSeconds(playerUuid, arena.getId(), arena.getCooldownSeconds());
+    }
+
+    public void applyCooldownSeconds(@NotNull UUID playerUuid, @NotNull String arenaId, int seconds) {
+        if (seconds <= 0) return;
+        long expireAt = System.currentTimeMillis() + (seconds * 1000L);
         playerCooldowns.computeIfAbsent(playerUuid, k -> new ConcurrentHashMap<>())
-                .put(arena.getId().toLowerCase(), expireAt);
+                .put(arenaId.toLowerCase(), expireAt);
+        plugin.getDatabaseManager().savePlayerCooldown(playerUuid, arenaId, expireAt);
+    }
+
+    public void loadForPlayer(@NotNull UUID playerUuid) {
+        plugin.getDatabaseManager().loadPlayerCooldowns(playerUuid).thenAccept(dbMap -> {
+            if (!dbMap.isEmpty()) {
+                playerCooldowns.computeIfAbsent(playerUuid, k -> new ConcurrentHashMap<>()).putAll(dbMap);
+            }
+        });
     }
 
     public void resetCooldown(@NotNull UUID playerUuid, @Nullable String arenaId) {
         if (arenaId == null) {
-            playerCooldowns.remove(playerUuid);
+            resetAllCooldowns(playerUuid);
         } else {
             Map<String, Long> map = playerCooldowns.get(playerUuid);
             if (map != null) {
                 map.remove(arenaId.toLowerCase());
+            }
+            plugin.getDatabaseManager().savePlayerCooldown(playerUuid, arenaId, 0L);
+        }
+    }
+
+    public void resetAllCooldowns(@NotNull UUID playerUuid) {
+        Map<String, Long> map = playerCooldowns.remove(playerUuid);
+        if (map != null) {
+            for (String arenaId : map.keySet()) {
+                plugin.getDatabaseManager().savePlayerCooldown(playerUuid, arenaId, 0L);
+            }
+        }
+    }
+
+    public void reduceAllCooldowns(@NotNull UUID playerUuid, long seconds) {
+        if (seconds <= 0) return;
+        Map<String, Long> map = playerCooldowns.get(playerUuid);
+        if (map == null || map.isEmpty()) return;
+        long reduceMs = seconds * 1000L;
+        long now = System.currentTimeMillis();
+        for (Map.Entry<String, Long> entry : map.entrySet()) {
+            long newExpire = entry.getValue() - reduceMs;
+            if (newExpire <= now) {
+                map.remove(entry.getKey());
+                plugin.getDatabaseManager().savePlayerCooldown(playerUuid, entry.getKey(), 0L);
+            } else {
+                entry.setValue(newExpire);
+                plugin.getDatabaseManager().savePlayerCooldown(playerUuid, entry.getKey(), newExpire);
             }
         }
     }

@@ -12,6 +12,7 @@ general:
   cancelled: "<prefix><yellow>Đã hủy bỏ thao tác nhập liệu.</yellow>"
   cancel-hint: "<gray>(Gõ '<red>cancel</red>' trong chat để hủy bỏ)</gray>"
   unknown-player: "Không rõ"
+  player-not-found: "<prefix><red>Không tìm thấy người chơi <yellow><player></yellow>!</red>"
   all: "TẤT CẢ"
 
 commands:
@@ -25,12 +26,26 @@ commands:
     party-kick-usage: "<prefix><yellow>Cú pháp: <white>/dungeon party kick <người_chơi></white></yellow>"
     party-chat-usage: "<prefix><yellow>Cú pháp: <white>/dungeon party chat <tin_nhắn></white></yellow>"
     top-usage: "<prefix><yellow>Cú pháp: <white>/dungeon top <tên_dungeon></white></yellow>"
+    revive-usage: "<prefix><yellow>Cú pháp: <white>/dungeon revive <người_chơi></white></yellow>"
   admin:
-    usage: "<prefix><yellow>Lệnh quản trị: <white>/dungeonadmin <editor|create|delete|reload|studio|savestudio|resetcooldown></white></yellow>"
+    usage: "<prefix><yellow>Lệnh quản trị: <white>/dungeonadmin <editor|create|delete|reload|studio|savestudio|spectate|getkey|top|lives|givelifeitem|cooldown|givecooldownitem|hologram|stage|import></white></yellow>"
     create-usage: "<prefix><yellow>Cú pháp: <white>/dungeonadmin create <id> [WORLD_BASED|SCHEMATIC_BASED]</white></yellow>"
     delete-usage: "<prefix><yellow>Cú pháp: <white>/dungeonadmin delete <id></white></yellow>"
     resetcooldown-usage: "<prefix><yellow>Cú pháp: <white>/dungeonadmin resetcooldown <người_chơi> [tên_dungeon]</white></yellow>"
     cooldown-reset: "<prefix><green>Đã đặt lại thời gian chờ cho <yellow><player></yellow> trên dungeon <yellow><arena></yellow>!</green>"
+    cooldown-check: "<prefix><gray>Thời gian chờ của <yellow><player></yellow> ở <aqua><arena></aqua>: <yellow><time></yellow></gray>"
+    cooldown-reduced: "<prefix><green>Đã giảm toàn bộ thời gian chờ của <yellow><player></yellow> đi <yellow><seconds>s</yellow>!</green>"
+    cooldown-item-given: "<prefix><green>Đã trao <yellow><amount>x</yellow> Vé Thời Gian Chờ cho <yellow><player></yellow>!</green>"
+    key-given: "<prefix><green>Đã trao <yellow><amount>x</yellow> chìa khóa <aqua><key></aqua>!</green>"
+    top-reset: "<prefix><green>Đã xóa bảng xếp hạng của dungeon <yellow><arena></yellow>!</green>"
+    top-reset-player: "<prefix><green>Đã xóa dữ liệu xếp hạng của <yellow><player></yellow>!</green>"
+    lives-updated: "<prefix><green>Đã cập nhật mạng của <yellow><player></yellow>: <light_purple><lives>/<max></light_purple></green>"
+    life-item-given: "<prefix><green>Đã trao <yellow><amount>x</yellow> Tinh Thể Linh Hồn cho <yellow><player></yellow>!</green>"
+    hologram-created: "<prefix><green>Đã tạo hologram xếp hạng: <yellow><id></yellow></green>"
+    hologram-moved: "<prefix><green>Đã di chuyển hologram <yellow><id></yellow> tới vị trí của bạn!</green>"
+    hologram-deleted: "<prefix><red>Đã xóa hologram <yellow><id></yellow>!</red>"
+    stage-inserted: "<prefix><green>Đã chèn Stage #<yellow><stage></yellow> vào arena <aqua><arena></aqua>!</green>"
+    import-success: "<prefix><green>Đã nhập thành công <yellow><count></yellow> dungeon từ SinceDungeon!</green>"
 
 editor:
   arena-created: "<prefix><green>Đã tạo thành công Dungeon Arena mới: <white><id></white> (<mode>)!</green>"
@@ -43,6 +58,26 @@ editor:
   studio-hint: "<prefix><yellow>Khối vàng chính giữa là Điểm Gốc (Origin). Mọi vị trí sẽ được tính theo tọa độ tương đối từ đây.</yellow>"
   schematic-saved: "<prefix><green>Đã xuất và lưu Schematic thành công: <white><file></white>!</green>"
   schematic-save-failed: "<prefix><red>Không thể lưu Schematic! Vui lòng kiểm tra console.</red>"
+  btn-stages: "<gold><bold>Chỉnh Stages & Actions</bold></gold>"
+  btn-yaml: "<light_purple><bold>Trình sửa YAML Nâng cao</bold></light_purple>"
+  btn-public-yes: "<green>Công khai: CÓ</green>"
+  btn-public-no: "<red>Công khai: KHÔNG (Chỉ Admin)</red>"
+  yaml-title: "<dark_purple><bold>YAML: <path></bold></dark_purple>"
+  yaml-add-path: "<green>+ Thêm đường dẫn YAML</green>"
+  stages-title: "<dark_purple><bold>Stages: <arena></bold></dark_purple>"
+  stage-add: "<green>+ Thêm Stage</green>"
+  stage-detail-title: "<dark_purple><bold>Stage #<stage> Actions</bold></dark_purple>"
+  action-add: "<green>+ Thêm Action</green>"
+  action-picker-title: "<dark_purple><bold>Chọn loại Action</bold></dark_purple>"
+  yaml-lore-value: "<gray>Giá trị: <white><value></white>"
+  yaml-lore-edit: "<green>Chuột trái: Sửa | Chuột phải: Bật tắt/Vị trí</green>"
+  yaml-lore-delete: "<red>Shift+Chuột phải: Xóa</red>"
+  stage-name: "<gold>Stage #<stage></gold>"
+  stage-lore-actions: "<gray>Số Action: <yellow><count></yellow>"
+  stage-lore-edit: "<green>Chuột trái: Chỉnh sửa Actions</green>"
+  action-lore-type: "<gray>Loại: <aqua><type></aqua>"
+  action-lore-edit: "<green>Chuột trái: Chỉnh sửa thông số</green>"
+  action-picker-lore: "<green>Nhấn để thêm action này vào Stage #<stage></green>"
 
   prompts:
     arena-display-name: "<prefix><yellow>Vui lòng nhập Tên hiển thị mới cho Arena vào chat:</yellow>"
@@ -66,6 +101,20 @@ editor:
     req-permission: "<prefix><yellow>Vui lòng nhập Permission node yêu cầu vào chat:</yellow>"
     req-money: "<prefix><yellow>Vui lòng nhập Phí vào cổng (Vault money) vào chat:</yellow>"
     gate-open-wave: "<prefix><yellow>Vui lòng nhập Số thứ tự Wave mà cửa này sẽ mở ra:</yellow>"
+    yaml-add-path: "<prefix><yellow>Nhập <white>path=value</white> vào chat (VD: <aqua>settings.cooldown-seconds=300</aqua>):</yellow>"
+    yaml-edit-value: "<prefix><yellow>Nhập giá trị mới vào chat (hoặc <aqua>here</aqua> để lấy tọa độ hiện tại):</yellow>"
+
+gui:
+  prev-page: "<yellow>Trang trước</yellow>"
+  next-page: "<yellow>Trang sau</yellow>"
+  back: "<red>Quay lại</red>"
+
+top:
+  category-fastest: "<gold>Thời gian nhanh nhất</gold>"
+  category-partyfastest: "<yellow>Nhóm nhanh nhất</yellow>"
+  category-kills: "<red>Nhiều kills nhất</red>"
+  category-clears: "<aqua>Hoàn thành nhiều nhất</aqua>"
+  stat-entry: "<yellow>#<rank></yellow> <white><player></white> <gray>-</gray> <aqua><value></aqua>"
 
 dungeon:
   not-found: "<prefix><red>Không tìm thấy Dungeon này!</red>"
@@ -122,3 +171,29 @@ dungeon:
   party-member-already-in-game: "<prefix><red>Thành viên <yellow><player></yellow> hiện đang ở trong một trận đấu khác!</red>"
   party-member-missing-requirements: "<prefix><red>Thành viên <yellow><player></yellow> chưa đáp ứng đủ điều kiện vào Dungeon!</red>"
   party-member-on-cooldown: "<prefix><red>Thành viên <yellow><player></yellow> đang trong thời gian chờ (còn <time>s)!</red>"
+  party-member-too-far: "<prefix><red>Thành viên <yellow><player></yellow> đang ở quá xa!</red>"
+  rule-command-blocked: "<prefix><red>Bạn không thể dùng lệnh này trong dungeon!</red>"
+  action-need-key: "<prefix><red>Bạn cần chìa khóa <yellow><key></yellow> để mở!</red>"
+  kick-countdown: "<yellow>Rời khỏi dungeon sau <gold><seconds>s</gold>...</yellow>"
+  kick-countdown-sub: "<gray>Chúc mừng chiến thắng!</gray>"
+
+placeholder:
+  cooldown-ready: "Sẵn sàng"
+  top-empty: "---"
+
+requirement:
+  placeholder-missing: "<prefix><red>Bạn không đạt điều kiện: <yellow><check></yellow></red>"
+
+lives:
+  status: "<prefix><gray>Mạng sống: <light_purple><lives>/<max></light_purple> (Hồi kế tiếp: <yellow><regen></yellow>)</gray>"
+  not-enough: "<prefix><red>Bạn không đủ mạng sống để vào dungeon này!</red>"
+  already-full: "<prefix><yellow>Số mạng của bạn đã đầy!</yellow>"
+  crystal-used: "<prefix><green>Đã dùng Tinh Thể Linh Hồn! Mạng: <light_purple><lives>/<max></light_purple></green>"
+  revive-not-spectating: "<prefix><red><player> hiện không ở chế độ khán giả!</red>"
+  revive-no-crystal: "<prefix><red>Bạn cần có Tinh Thể Linh Hồn trong túi để hồi sinh đồng đội!</red>"
+  revive-success: "<prefix><green>Bạn đã hồi sinh <yellow><player></yellow>!</green>"
+  revived-by: "<prefix><green>Bạn đã được <yellow><player></yellow> hồi sinh!</green>"
+
+cooldown:
+  reset-ticket-used: "<prefix><green>Toàn bộ thời gian chờ dungeon của bạn đã được đặt lại!</green>"
+  reduce-ticket-used: "<prefix><green>Toàn bộ thời gian chờ dungeon đã giảm <yellow><seconds>s</yellow>!</green>"

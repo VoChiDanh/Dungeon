@@ -3,6 +3,8 @@ package net.danh.dungeon.listener;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Optional;
 import net.danh.dungeon.Dungeon;
+import net.danh.dungeon.api.action.StageAction;
+import net.danh.dungeon.api.action.StageActionContext;
 import net.danh.dungeon.model.DungeonSession;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -15,7 +17,10 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -81,8 +86,40 @@ public final class DungeonGameListener implements Listener {
     public void onBlockBreak(@NotNull BlockBreakEvent event) {
         Player player = event.getPlayer();
         DungeonSession session = plugin.getSessionManager().getSessionByPlayer(player.getUniqueId()).orElse(null);
-        if (session != null && !session.getArena().getRules().allowBlockBreak()) {
-            event.setCancelled(true);
+        if (session != null) {
+            if (!session.getArena().getRules().allowBlockBreak()) {
+                event.setCancelled(true);
+            }
+            if (session.getArena().hasStages() && !session.getActiveStageActions().isEmpty()) {
+                StageActionContext ctx = new StageActionContext(plugin, session);
+                for (StageAction action : session.getActiveStageActions()) {
+                    action.onBlockBreak(ctx, event);
+                }
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerInteract(@NotNull PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        DungeonSession session = plugin.getSessionManager().getSessionByPlayer(player.getUniqueId()).orElse(null);
+        if (session != null && session.getArena().hasStages() && !session.getActiveStageActions().isEmpty()) {
+            StageActionContext ctx = new StageActionContext(plugin, session);
+            for (StageAction action : session.getActiveStageActions()) {
+                action.onPlayerInteract(ctx, event);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerInteractEntity(@NotNull PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        DungeonSession session = plugin.getSessionManager().getSessionByPlayer(player.getUniqueId()).orElse(null);
+        if (session != null && session.getArena().hasStages() && !session.getActiveStageActions().isEmpty()) {
+            StageActionContext ctx = new StageActionContext(plugin, session);
+            for (StageAction action : session.getActiveStageActions()) {
+                action.onPlayerInteractEntity(ctx, event);
+            }
         }
     }
 
@@ -102,8 +139,44 @@ public final class DungeonGameListener implements Listener {
             if (session != null && session.hasPlayer(victim.getUniqueId())) {
                 if (!session.getArena().getRules().allowPvP()) {
                     event.setCancelled(true);
+                    return;
+                }
+                if (!plugin.getConfigManager().isPartyAllowFriendlyFire()
+                        && plugin.getPartyProvider().areInSameParty(damager.getUniqueId(), victim.getUniqueId())) {
+                    event.setCancelled(true);
                 }
             }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerCommand(@NotNull PlayerCommandPreprocessEvent event) {
+        Player player = event.getPlayer();
+        if (player.hasPermission("dungeon.admin")) {
+            return;
+        }
+        DungeonSession session = plugin.getSessionManager().getSessionByPlayer(player.getUniqueId()).orElse(null);
+        if (session == null) {
+            return;
+        }
+        String rawMsg = event.getMessage().toLowerCase();
+        String baseCmd = rawMsg.split(" ")[0];
+
+        if (plugin.getConfigManager().isBlockTeleportCommands()
+                && (baseCmd.equals("/tp") || baseCmd.equals("/warp") || baseCmd.equals("/spawn") || baseCmd.equals("/home"))) {
+            event.setCancelled(true);
+            plugin.getMessageManager().sendMessage(player, "dungeon.rule-command-blocked");
+            return;
+        }
+
+        if (plugin.getConfigManager().isBlockCommands()) {
+            for (String allowed : plugin.getConfigManager().getAllowedCommands()) {
+                if (baseCmd.equalsIgnoreCase(allowed.trim())) {
+                    return;
+                }
+            }
+            event.setCancelled(true);
+            plugin.getMessageManager().sendMessage(player, "dungeon.rule-command-blocked");
         }
     }
 

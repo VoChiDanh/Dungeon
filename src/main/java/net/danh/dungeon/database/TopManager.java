@@ -6,20 +6,27 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 import net.danh.dungeon.Dungeon;
 import net.danh.dungeon.model.DungeonSession;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public final class TopManager {
 
     private final Dungeon plugin;
     private final DatabaseManager databaseManager;
-    private final Map<String, CachedTop> cache = new ConcurrentHashMap<>();
+    private final Map<String, CachedTop> timeCache = new ConcurrentHashMap<>();
+    private final Map<String, CachedStatTop> statCache = new ConcurrentHashMap<>();
 
     private record CachedTop(@NotNull List<TopRecord> records, long cachedAtMillis) {
+        boolean isExpired(long ttlMillis) {
+            return System.currentTimeMillis() - cachedAtMillis > ttlMillis;
+        }
+    }
+
+    private record CachedStatTop(@NotNull List<TopStatRecord> records, long cachedAtMillis) {
         boolean isExpired(long ttlMillis) {
             return System.currentTimeMillis() - cachedAtMillis > ttlMillis;
         }
@@ -32,15 +39,48 @@ public final class TopManager {
 
     @NotNull
     public CompletableFuture<List<TopRecord>> getTopRecords(@NotNull String arenaId, int limit) {
-        String key = arenaId.toLowerCase();
+        return getTopTimeRecords(arenaId, false, limit);
+    }
+
+    @NotNull
+    public CompletableFuture<List<TopRecord>> getTopPartyRecords(@NotNull String arenaId, int limit) {
+        return getTopTimeRecords(arenaId, true, limit);
+    }
+
+    @NotNull
+    private CompletableFuture<List<TopRecord>> getTopTimeRecords(@NotNull String arenaId, boolean partyOnly, int limit) {
+        String key = (partyOnly ? "party:" : "all:") + arenaId.toLowerCase();
         long ttlMillis = plugin.getConfigManager().getLeaderboardCacheTtlSeconds() * 1000L;
-        CachedTop cached = cache.get(key);
+        CachedTop cached = timeCache.get(key);
         if (cached != null && !cached.isExpired(ttlMillis)) {
             return CompletableFuture.completedFuture(cached.records());
         }
 
-        return databaseManager.getTopRecords(arenaId, limit).thenApply(records -> {
-            cache.put(key, new CachedTop(records, System.currentTimeMillis()));
+        CompletableFuture<List<TopRecord>> future = partyOnly
+                ? databaseManager.getTopPartyRecords(arenaId, limit)
+                : databaseManager.getTopRecords(arenaId, limit);
+
+        return future.thenApply(records -> {
+            timeCache.put(key, new CachedTop(records, System.currentTimeMillis()));
+            return records;
+        });
+    }
+
+    @NotNull
+    public CompletableFuture<List<TopStatRecord>> getTopStatRecords(@NotNull String arenaId, @NotNull TopCategory category, int limit) {
+        if (category != TopCategory.MOST_KILLS && category != TopCategory.MOST_CLEARS) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+        boolean byKills = category == TopCategory.MOST_KILLS;
+        String key = category.getKey() + ":" + arenaId.toLowerCase();
+        long ttlMillis = plugin.getConfigManager().getLeaderboardCacheTtlSeconds() * 1000L;
+        CachedStatTop cached = statCache.get(key);
+        if (cached != null && !cached.isExpired(ttlMillis)) {
+            return CompletableFuture.completedFuture(cached.records());
+        }
+
+        return databaseManager.getTopStatRecords(arenaId, byKills, limit).thenApply(records -> {
+            statCache.put(key, new CachedStatTop(records, System.currentTimeMillis()));
             return records;
         });
     }
@@ -53,11 +93,17 @@ public final class TopManager {
         for (UUID uuid : session.getPlayerUuids()) {
             Player p = Bukkit.getPlayer(uuid);
             if (p != null) {
+                if (p.hasPermission("dungeon.top.ignore")) {
+                    continue;
+                }
                 names.add(p.getName());
             } else {
                 String offline = Bukkit.getOfflinePlayer(uuid).getName();
                 names.add(offline != null ? offline : unknown);
             }
+        }
+        if (names.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
         }
 
         String playerNames = String.join(", ", names);
@@ -71,15 +117,43 @@ public final class TopManager {
                 System.currentTimeMillis()
         );
 
-        cache.remove(arenaId);
+        invalidateCache(arenaId);
         return databaseManager.saveRecord(record);
     }
 
+    @NotNull
+    public CompletableFuture<Boolean> recordPlayerClear(@NotNull String arenaId, @NotNull UUID playerUuid,
+                                                       @NotNull String playerName, int kills) {
+        invalidateCache(arenaId);
+        return databaseManager.recordPlayerVictoryStats(arenaId, playerUuid, playerName, kills);
+    }
+
+    @NotNull
+    public CompletableFuture<Void> resetArenaTop(@NotNull String arenaId) {
+        invalidateCache(arenaId);
+        return databaseManager.resetArenaTop(arenaId);
+    }
+
+    @NotNull
+    public CompletableFuture<Void> resetPlayerTop(@NotNull UUID playerUuid, @Nullable String arenaId) {
+        if (arenaId != null) {
+            invalidateCache(arenaId);
+        } else {
+            clearCache();
+        }
+        return databaseManager.resetPlayerTop(playerUuid, arenaId);
+    }
+
     public void invalidateCache(@NotNull String arenaId) {
-        cache.remove(arenaId.toLowerCase());
+        String lower = arenaId.toLowerCase();
+        timeCache.remove("all:" + lower);
+        timeCache.remove("party:" + lower);
+        statCache.remove(TopCategory.MOST_KILLS.getKey() + ":" + lower);
+        statCache.remove(TopCategory.MOST_CLEARS.getKey() + ":" + lower);
     }
 
     public void clearCache() {
-        cache.clear();
+        timeCache.clear();
+        statCache.clear();
     }
 }

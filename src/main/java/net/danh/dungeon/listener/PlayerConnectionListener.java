@@ -20,6 +20,8 @@ public final class PlayerConnectionListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(@NotNull PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        plugin.getLivesManager().loadPlayer(player.getUniqueId());
+        plugin.getCooldownManager().loadForPlayer(player.getUniqueId());
         if (plugin.getSnapshotManager().hasSnapshot(player.getUniqueId())) {
             if (plugin.getSnapshotManager().restoreSnapshot(player)) {
                 plugin.getMessageManager().sendMessage(player, "dungeon.snapshot-restored");
@@ -33,5 +35,6 @@ public final class PlayerConnectionListener implements Listener {
         plugin.getSessionManager().leaveSession(player);
         plugin.getPartyManager().handlePlayerQuit(player);
         plugin.getEditorManager().removeEditingArena(player.getUniqueId());
+        plugin.getLivesManager().unloadPlayer(player.getUniqueId());
     }
 }

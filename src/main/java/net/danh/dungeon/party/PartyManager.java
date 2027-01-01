@@ -252,6 +252,48 @@ public final class PartyManager {
         }
     }
 
+    public boolean promoteMember(@NotNull Player leader, @NotNull String targetName) {
+        DungeonParty party = getPartyByPlayer(leader.getUniqueId()).orElse(null);
+        if (party == null) {
+            plugin.getMessageManager().sendMessage(leader, "dungeon.party-not-in-party");
+            return false;
+        }
+        if (!party.isLeader(leader.getUniqueId())) {
+            plugin.getMessageManager().sendMessage(leader, "dungeon.party-not-leader");
+            return false;
+        }
+
+        Player target = Bukkit.getPlayerExact(targetName);
+        UUID targetUuid = (target != null) ? target.getUniqueId() : null;
+        if (targetUuid == null || !party.hasMember(targetUuid)) {
+            plugin.getMessageManager().sendMessage(leader, "dungeon.party-target-not-in-party", Map.of("player", targetName));
+            return false;
+        }
+
+        party.setLeaderUuid(targetUuid);
+        broadcastPartyMessage(party, "dungeon.party-leader-changed", Map.of("leader", target.getName()));
+        return true;
+    }
+
+    public boolean disbandParty(@NotNull Player leader) {
+        DungeonParty party = getPartyByPlayer(leader.getUniqueId()).orElse(null);
+        if (party == null) {
+            plugin.getMessageManager().sendMessage(leader, "dungeon.party-not-in-party");
+            return false;
+        }
+        if (!party.isLeader(leader.getUniqueId())) {
+            plugin.getMessageManager().sendMessage(leader, "dungeon.party-not-leader");
+            return false;
+        }
+
+        broadcastPartyMessage(party, "dungeon.party-disbanded", null);
+        for (UUID memberUuid : party.getMemberUuids()) {
+            playerToPartyId.remove(memberUuid);
+        }
+        parties.remove(party.getPartyId());
+        return true;
+    }
+
     public void handlePlayerQuit(@NotNull Player player) {
         pendingInvites.remove(player.getUniqueId());
         leaveParty(player);

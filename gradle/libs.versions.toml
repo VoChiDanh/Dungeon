@@ -8,10 +8,12 @@ run-task = "3.1.0"
 
 vault-api = "1.7.1"
 mythicmobs = "5.14.1-SNAPSHOT"
+placeholderapi = "2.11.7"
 
 [libraries]
 vault-api = { module = "com.github.MilkBowl:VaultAPI", version.ref = "vault-api" }
 mythicmobs = { module = "io.lumine:Mythic-Dist", version.ref = "mythicmobs" }
+placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
 
 [plugins]
 paperweight-userdev = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight-userdev" }

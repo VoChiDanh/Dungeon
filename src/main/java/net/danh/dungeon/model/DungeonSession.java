@@ -1,10 +1,13 @@
 package net.danh.dungeon.model;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.danh.dungeon.api.action.StageAction;
 import net.danh.dungeon.util.TextUtil;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
@@ -23,6 +26,15 @@ public final class DungeonSession {
     private final Set<UUID> aliveMobUuids = ConcurrentHashMap.newKeySet();
 
     private int currentWaveIndex = 0;
+    private int currentStageIndex = 0;
+    private final List<DungeonStage> stageQueue = new ArrayList<>();
+    private final List<StageAction> activeStageActions = new ArrayList<>();
+    private final Map<StageAction, int[]> actionTimers = new ConcurrentHashMap<>();
+    private Integer pendingJumpStage = null;
+    private Location checkpointLocation = null;
+    private boolean victoryHandled = false;
+    private int victoryCountdownSeconds = 0;
+    private String bossBarFormat = "<gradient:#ffaa00:#ff5555><arena></gradient> <gray>| Wave <wave>/<total_waves> | <time>s | Mobs: <mobs></gray>";
     private int remainingTimeSeconds;
     private int waveCountdownSeconds;
 
@@ -123,6 +135,73 @@ public final class DungeonSession {
         this.currentWaveIndex = currentWaveIndex;
     }
 
+    public int getCurrentStageIndex() {
+        return currentStageIndex;
+    }
+
+    public void setCurrentStageIndex(int currentStageIndex) {
+        this.currentStageIndex = currentStageIndex;
+    }
+
+    @NotNull
+    public List<DungeonStage> getStageQueue() {
+        return stageQueue;
+    }
+
+    @NotNull
+    public List<StageAction> getActiveStageActions() {
+        return activeStageActions;
+    }
+
+    @NotNull
+    public Map<StageAction, int[]> getActionTimers() {
+        return actionTimers;
+    }
+
+    @Nullable
+    public Integer getPendingJumpStage() {
+        return pendingJumpStage;
+    }
+
+    public void setPendingJumpStage(@Nullable Integer pendingJumpStage) {
+        this.pendingJumpStage = pendingJumpStage;
+    }
+
+    @Nullable
+    public Location getCheckpointLocation() {
+        return checkpointLocation;
+    }
+
+    public void setCheckpointLocation(@Nullable Location checkpointLocation) {
+        this.checkpointLocation = checkpointLocation;
+    }
+
+    public boolean isVictoryHandled() {
+        return victoryHandled;
+    }
+
+    public void setVictoryHandled(boolean victoryHandled) {
+        this.victoryHandled = victoryHandled;
+    }
+
+    public int getVictoryCountdownSeconds() {
+        return victoryCountdownSeconds;
+    }
+
+    public void setVictoryCountdownSeconds(int victoryCountdownSeconds) {
+        this.victoryCountdownSeconds = victoryCountdownSeconds;
+    }
+
+    public void decrementVictoryCountdown() {
+        if (this.victoryCountdownSeconds > 0) {
+            this.victoryCountdownSeconds--;
+        }
+    }
+
+    public void setBossBarFormat(@NotNull String bossBarFormat) {
+        this.bossBarFormat = bossBarFormat;
+    }
+
     @Nullable
     public DungeonWave getCurrentWave() {
         if (currentWaveIndex >= 0 && currentWaveIndex < arena.getWaves().size()) {
@@ -188,13 +267,20 @@ public final class DungeonSession {
     }
 
     public void updateBossBar() {
-        updateBossBar("<gradient:#ffaa00:#ff5555><arena></gradient> <gray>| Wave <wave>/<total_waves> | <time>s | Mobs: <mobs></gray>");
+        updateBossBar(bossBarFormat);
     }
 
     public void updateBossBar(@NotNull String format) {
-        DungeonWave wave = getCurrentWave();
-        int totalWaves = arena.getWaves().size();
-        int currentWaveNum = (wave != null) ? wave.getWaveNumber() : 0;
+        int totalWaves = arena.hasStages() ? stageQueue.size() : arena.getWaves().size();
+        int currentWaveNum;
+        if (arena.hasStages()) {
+            currentWaveNum = (currentStageIndex >= 0 && currentStageIndex < stageQueue.size())
+                    ? stageQueue.get(currentStageIndex).getStageNumber()
+                    : 0;
+        } else {
+            DungeonWave wave = getCurrentWave();
+            currentWaveNum = (wave != null) ? wave.getWaveNumber() : 0;
+        }
         int aliveMobs = getAliveMobCount();
 
         float progress = 1.0f;

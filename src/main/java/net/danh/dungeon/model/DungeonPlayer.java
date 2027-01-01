@@ -26,6 +26,11 @@ public final class DungeonPlayer {
         return currentLives;
     }
 
+    public void setCurrentLives(int currentLives) {
+        this.currentLives = Math.max(0, currentLives);
+        this.eliminated = this.currentLives <= 0;
+    }
+
     public void decrementLife() {
         this.currentLives--;
         if (this.currentLives <= 0) {
